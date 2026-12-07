@@ -1,0 +1,136 @@
+import { Link } from 'react-router';
+import { Eye, ImageIcon, Trash2, Type } from 'lucide-react';
+import { IconButton } from '../common/Button.jsx';
+import { StatusBadge } from '../common/ui.jsx';
+import { formatDateTime } from '../../utils/format.js';
+
+function InputType({ entry }) {
+  const image = entry.inputType === 'image';
+  const Icon = image ? ImageIcon : Type;
+  return (
+    <span className="inline-flex items-center gap-1.5 text-ink-2">
+      <Icon className="size-4 text-subtle" aria-hidden="true" />
+      {image ? 'Image' : 'Text'}
+    </span>
+  );
+}
+
+function SampleTag() {
+  return <span className="ml-1.5 inline-flex h-5 items-center rounded-md bg-na-bg px-1.5 align-middle text-[11px] font-medium text-na-ink">Sample</span>;
+}
+
+function Counts({ summary }) {
+  return (
+    <span className="num inline-flex items-center gap-3 text-xs">
+      <span className="text-pass-ink">
+        <span className="sr-only">Passed </span>
+        {summary.pass} pass
+      </span>
+      <span className="text-warn-ink">
+        <span className="sr-only">Warning </span>
+        {summary.warning} warn
+      </span>
+      <span className="text-issue-ink">
+        <span className="sr-only">Issue </span>
+        {summary.issue} issue
+      </span>
+    </span>
+  );
+}
+
+function Preview({ entry }) {
+  return (
+    <>
+      {entry.fileName && <span className="block truncate text-xs text-subtle">{entry.fileName}</span>}
+      <span className="line-clamp-2 text-ink" title={entry.preview}>
+        {entry.preview || <span className="text-subtle">(empty)</span>}
+      </span>
+    </>
+  );
+}
+
+export function HistoryTable({ entries, onDelete }) {
+  return (
+    <>
+      <div className="hidden overflow-x-auto lg:block">
+        <table className="w-full text-sm">
+          <caption className="sr-only">Check history</caption>
+          <thead className="border-b border-line bg-canvas/70 text-left text-xs text-muted">
+            <tr>
+              <th scope="col" className="px-4 py-3 font-medium">Check ID</th>
+              <th scope="col" className="px-3 py-3 font-medium">Content preview</th>
+              <th scope="col" className="px-3 py-3 font-medium">Input</th>
+              <th scope="col" className="px-3 py-3 font-medium">Date</th>
+              <th scope="col" className="px-3 py-3 font-medium">Overall</th>
+              <th scope="col" className="px-2 py-3 text-right font-medium">Passed</th>
+              <th scope="col" className="px-2 py-3 text-right font-medium">Warning</th>
+              <th scope="col" className="px-2 py-3 text-right font-medium">Issue</th>
+              <th scope="col" className="px-4 py-3 text-right font-medium">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {entries.map((h) => (
+              <tr key={h.id} className="align-top hover:bg-navy-50/40">
+                <td className="whitespace-nowrap px-4 py-3.5">
+                  <Link to={`/history/${h.id}`} className="num font-semibold text-navy-800 hover:underline">
+                    {h.id}
+                  </Link>
+                  {h.sample && <SampleTag />}
+                </td>
+                <td className="max-w-md min-w-56 px-3 py-3.5">
+                  <Preview entry={h} />
+                </td>
+                <td className="whitespace-nowrap px-3 py-3.5">
+                  <InputType entry={h} />
+                </td>
+                <td className="num whitespace-nowrap px-3 py-3.5 text-ink-2">{formatDateTime(h.createdAt)}</td>
+                <td className="px-3 py-3">
+                  <StatusBadge status={h.overallStatus} size="sm" />
+                </td>
+                <td className={`num px-2 py-3.5 text-right ${h.summary.pass ? 'text-pass-ink' : 'text-subtle'}`}>{h.summary.pass}</td>
+                <td className={`num px-2 py-3.5 text-right ${h.summary.warning ? 'font-medium text-warn-ink' : 'text-subtle'}`}>{h.summary.warning}</td>
+                <td className={`num px-2 py-3.5 text-right ${h.summary.issue ? 'font-semibold text-issue-ink' : 'text-subtle'}`}>{h.summary.issue}</td>
+                <td className="px-4 py-2">
+                  <div className="flex justify-end gap-1">
+                    <Link
+                      to={`/history/${h.id}`}
+                      aria-label={`View ${h.id}`}
+                      title={`View ${h.id}`}
+                      className="inline-flex size-9 items-center justify-center rounded-lg text-ink-2 transition-colors duration-150 hover:bg-navy-50 hover:text-navy-800"
+                    >
+                      <Eye className="size-[18px]" aria-hidden="true" />
+                    </Link>
+                    <IconButton icon={Trash2} label={`Delete ${h.id}`} size="sm" variant="danger-ghost" onClick={() => onDelete(h)} />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <ul className="divide-y divide-line lg:hidden">
+        {entries.map((h) => (
+          <li key={h.id} className="flex items-start gap-3 px-4 py-4 sm:px-5">
+            <Link to={`/history/${h.id}`} className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-2">
+                <StatusBadge status={h.overallStatus} size="sm" />
+                <span className="num text-xs font-semibold text-navy-800">{h.id}</span>
+                {h.sample && <SampleTag />}
+              </span>
+              <span className="mt-2 block text-sm">
+                <Preview entry={h} />
+              </span>
+              <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-subtle">
+                <InputType entry={h} />
+                <span className="num">{formatDateTime(h.createdAt)}</span>
+                <Counts summary={h.summary} />
+              </span>
+            </Link>
+            <IconButton icon={Trash2} label={`Delete ${h.id}`} size="sm" variant="danger-ghost" onClick={() => onDelete(h)} />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

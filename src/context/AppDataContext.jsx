@@ -78,9 +78,17 @@ export function AppDataProvider({ children }) {
   const deleteHistory = useCallback((id) => setHistory((h) => h.filter((e) => e.id !== id)), [setHistory]);
   const clearHistory = useCallback(() => setHistory([]), [setHistory]);
   const clearSampleHistory = useCallback(() => setHistory((h) => h.filter((e) => !e.sample)), [setHistory]);
+  // Keeps the preview and findings but removes the full text of every stored check.
+  const stripHistoryText = useCallback(() => setHistory((h) => h.map((e) => (e.text ? { ...e, text: null } : e))), [setHistory]);
 
   // ----- App -----
-  const updateApp = useCallback((patch) => setApp((a) => ({ ...DEFAULT_APP_SETTINGS, ...a, ...patch })), [setApp]);
+  const updateApp = useCallback(
+    (patch) => {
+      setApp((a) => ({ ...DEFAULT_APP_SETTINGS, ...a, ...patch }));
+      if (patch.historyLimit) setHistory((h) => (h.length > patch.historyLimit ? h.slice(0, patch.historyLimit) : h));
+    },
+    [setApp, setHistory],
+  );
 
   const importConfiguration = useCallback(
     ({ rules: r, detection: d, app: a }) => {
@@ -118,6 +126,7 @@ export function AppDataProvider({ children }) {
       deleteHistory,
       clearHistory,
       clearSampleHistory,
+      stripHistoryText,
       updateApp,
       importConfiguration,
       clearLocalData,
@@ -125,7 +134,7 @@ export function AppDataProvider({ children }) {
     [
       rules, detection, history, app, rulesError, detectionError, historyError,
       addRule, updateRule, deleteRule, resetRules, saveDictionaryEntry, deleteDictionaryEntry, updateParameters,
-      resetDetection, addHistory, deleteHistory, clearHistory, clearSampleHistory, updateApp, importConfiguration,
+      resetDetection, addHistory, deleteHistory, clearHistory, clearSampleHistory, stripHistoryText, updateApp, importConfiguration,
       clearLocalData,
     ],
   );

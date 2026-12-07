@@ -1,6 +1,182 @@
-import { PageHeader } from '../components/common/ui.jsx';
+import { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { History, ScanText, SearchX, Trash2 } from 'lucide-react';
+import { useAppData } from '../context/AppDataContext.jsx';
+import { STATUS } from '../engine/constants.js';
+import { Button } from '../components/common/Button.jsx';
+import { SearchInput, Select, TextInput } from '../components/common/Fields.jsx';
+import { EmptyState, PageHeader, Pagination } from '../components/common/ui.jsx';
+import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
+import { useToast } from '../components/common/Toast.jsx';
+import { HistoryTable } from '../components/history/HistoryTable.jsx';
+import { localDateKey } from '../utils/format.js';
 
-// TODO: implemented in a later phase of the build.
+const PAGE_SIZE = 10;
+const STATUS_OPTIONS = [
+  { value: 'all', label: 'All statuses' },
+  { value: STATUS.ISSUE, label: 'Issue' },
+  { value: STATUS.WARNING, label: 'Warning' },
+  { value: STATUS.PASS, label: 'Pass' },
+  { value: STATUS.NA, label: 'Not applicable' },
+];
+
 export default function CheckHistory() {
-  return <PageHeader title="Check History" description="Coming soon in the next build phase." />;
+  const { history, deleteHistory, clearHistory, app } = useAppData();
+  const toast = useToast();
+  const [params] = useSearchParams();
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState(() => (STATUS_OPTIONS.some((o) => o.value === params.get('status')) ? params.get('status') : 'all'));
+  const [inputType, setInputType] = useState('all');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [page, setPage] = useState(1);
+  const [deleting, setDeleting] = useState(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return history.filter((h) => {
+      if (status !== 'all' && h.overallStatus !== status) return false;
+      if (inputType !== 'all' && h.inputType !== inputType) return false;
+      const day = localDateKey(h.createdAt);
+      if (from && day < from) return false;
+      if (to && day > to) return false;
+      if (!q) return true;
+      return [h.id, h.preview, h.fileName].some((v) => String(v || '').toLowerCase().includes(q));
+    });
+  }, [history, query, status, inputType, from, to]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, pageCount);
+  const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const filtering = query || status !== 'all' || inputType !== 'all' || from || to;
+  const dateError = from && to && from > to ? 'The start date is after the end date.' : '';
+
+  const update = (setter) => (value) => {
+    setter(value);
+    setPage(1);
+  };
+  const resetFilters = () => {
+    setQuery('');
+    setStatus('all');
+    setInputType('all');
+    setFrom('');
+    setTo('');
+    setPage(1);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Check History"
+        description={`Every check is stored in this browser, newest first. Up to ${app.historyLimit} checks are kept; older ones are removed automatically.`}
+        actions={
+          history.length > 0 && (
+            <Button variant="danger-ghost" icon={Trash2} onClick={() => setConfirmClear(true)}>
+              Clear all history
+            </Button>
+          )
+        }
+      />
+
+      <section className="rounded-xl border border-line bg-surface">
+        {history.length === 0 ? (
+          <EmptyState
+            icon={History}
+            title="No checks yet"
+            description="Results appear here after you check content. Nothing has been stored in this browser so far."
+            action={
+              <Link
+                to="/checker"
+                className="inline-flex h-11 items-center gap-2 rounded-lg bg-navy-800 px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-navy-700"
+              >
+                <ScanText className="size-4" aria-hidden="true" />
+                Check content
+              </Link>
+            }
+          />
+        ) : (
+          <>
+            <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5 xl:flex-row xl:items-start">
+              <SearchInput
+                value={query}
+                onChange={update(setQuery)}
+                placeholder="Search by check ID, content or file name"
+                label="Search history"
+                className="xl:max-w-sm xl:flex-1"
+              />
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:flex">
+                <Select value={status} onChange={(e) => update(setStatus)(e.target.value)} aria-label="Filter by overall status" className="xl:w-40">
+                  {STATUS_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+                <Select value={inputType} onChange={(e) => update(setInputType)(e.target.value)} aria-label="Filter by input type" className="xl:w-36">
+                  <option value="all">All inputs</option>
+                  <option value="text">Text</option>
+                  <option value="image">Image</option>
+                </Select>
+                <label className="col-span-2 flex items-center gap-2 sm:col-span-1">
+                  <span className="w-10 shrink-0 text-sm text-muted sm:w-auto">From</span>
+                  <TextInput type="date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} invalid={Boolean(dateError)} className="min-w-0 xl:w-40" />
+                </label>
+                <label className="col-span-2 flex items-center gap-2 sm:col-span-1">
+                  <span className="w-10 shrink-0 text-sm text-muted sm:w-auto">To</span>
+                  <TextInput type="date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} invalid={Boolean(dateError)} className="min-w-0 xl:w-40" />
+                </label>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5 text-sm sm:px-5">
+              <p className={dateError ? 'font-medium text-issue-ink' : 'num text-subtle'} role={dateError ? 'alert' : undefined}>
+                {dateError || (filtering ? `${filtered.length} of ${history.length} checks match` : `${history.length} checks`)}
+              </p>
+              {filtering && (
+                <button type="button" onClick={resetFilters} className="rounded-md px-2 py-1 text-sm font-medium text-navy-800 hover:bg-navy-50">
+                  Clear filters
+                </button>
+              )}
+            </div>
+            {rows.length ? (
+              <HistoryTable entries={rows} onDelete={setDeleting} />
+            ) : (
+              <EmptyState
+                icon={SearchX}
+                title="No check matches these filters"
+                description="Try another search term, status or date range."
+                action={<Button onClick={resetFilters}>Clear filters</Button>}
+              />
+            )}
+            <Pagination page={current} pageCount={pageCount} onChange={setPage} total={filtered.length} pageSize={PAGE_SIZE} />
+          </>
+        )}
+      </section>
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => {
+          deleteHistory(deleting.id);
+          toast(`${deleting.id} deleted.`);
+          setDeleting(null);
+        }}
+        title="Delete this check?"
+        message={deleting ? `${deleting.id} and its results will be removed from this browser. This cannot be undone.` : ''}
+      />
+      <ConfirmDialog
+        open={confirmClear}
+        onCancel={() => setConfirmClear(false)}
+        onConfirm={() => {
+          clearHistory();
+          setConfirmClear(false);
+          resetFilters();
+          toast('Check history cleared.');
+        }}
+        title="Clear all check history?"
+        message={`All ${history.length} checks and their results will be removed from this browser. Rules and detection settings are not affected. This cannot be undone.`}
+        confirmLabel="Clear history"
+      />
+    </>
+  );
 }

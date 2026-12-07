@@ -16,6 +16,7 @@ export const KEYS = {
 
 export const CONFIG_SCHEMA = 'marketing-compliance-checker/config';
 export const CONFIG_VERSION = 1;
+export const APP_VERSION = '1.0.0';
 
 export const DEFAULT_APP_SETTINGS = {
   profileName: 'Marketing Reviewer',
@@ -83,18 +84,18 @@ const DICT_KEYS = ['forbiddenWords', 'forbiddenPhrases', 'forbiddenSymbols', 'cu
 /** Validates an imported configuration file. Returns { ok, data, errors }. */
 export function validateConfiguration(json) {
   const errors = [];
-  if (!json || typeof json !== 'object') return { ok: false, errors: ['File bukan JSON objek yang valid.'] };
-  if (json.schema !== CONFIG_SCHEMA) errors.push('File ini bukan konfigurasi Marketing Compliance Checker.');
-  if (!Array.isArray(json.rules)) errors.push('Bagian "rules" tidak ditemukan atau bukan daftar.');
+  if (!json || typeof json !== 'object') return { ok: false, errors: ['The file does not contain a JSON object.'] };
+  if (json.schema !== CONFIG_SCHEMA) errors.push('This file is not a Marketing Compliance Checker configuration export.');
+  if (!Array.isArray(json.rules)) errors.push('The "rules" list is missing.');
   else {
     json.rules.forEach((r, i) => {
-      if (!r || !r.id || !r.name || !r.detectionType) errors.push(`Rule ke-${i + 1} tidak memiliki id, name, atau detectionType.`);
+      if (!r || !r.id || !r.name || !r.detectionType) errors.push(`Rule ${i + 1} is missing its id, name or detectionType.`);
     });
   }
-  if (!json.detection || typeof json.detection !== 'object') errors.push('Bagian "detection" tidak ditemukan.');
+  if (!json.detection || typeof json.detection !== 'object') errors.push('The "detection" settings are missing.');
   else {
     for (const k of DICT_KEYS) {
-      if (!Array.isArray(json.detection[k])) errors.push(`Kamus "${k}" tidak ditemukan atau bukan daftar.`);
+      if (!Array.isArray(json.detection[k])) errors.push(`The "${k}" dictionary is missing or is not a list.`);
     }
   }
   if (errors.length) return { ok: false, errors };

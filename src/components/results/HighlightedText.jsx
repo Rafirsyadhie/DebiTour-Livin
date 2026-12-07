@@ -55,6 +55,9 @@ export function HighlightedText({ text, ruleResults, activeId, pulseKey, onSelec
 
   return (
     <div>
+      {marked.length === 0 ? (
+        <p className="mb-3 text-xs text-subtle">No passage in this text was flagged.</p>
+      ) : (
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-subtle">
         <span className="inline-flex items-center gap-1.5">
           <span className="mark mark-issue inline-block h-3 w-5 cursor-default" aria-hidden="true" />
@@ -66,6 +69,7 @@ export function HighlightedText({ text, ruleResults, activeId, pulseKey, onSelec
         </span>
         <span>Select a highlight to open its finding.</span>
       </div>
+      )}
       <p className="text-[15px] leading-7 break-words whitespace-pre-wrap text-ink">
         {segments.map((s) => {
           const value = text.slice(s.start, s.end);
