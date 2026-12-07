@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+Thumbs.db
+
+# OCR runtime files copied from node_modules by scripts/copy-ocr-assets.js
+public/tesseract/
+
+# Local agent tooling
+.claude/
+.agents/
+skills-lock.json

@@ -1,0 +1,130 @@
+import { forwardRef, useId } from 'react';
+import { ChevronDown, Search, X } from 'lucide-react';
+
+const control =
+  'w-full rounded-lg border bg-surface px-3 text-sm text-ink placeholder:text-subtle transition-[border-color,box-shadow] duration-150 focus:outline-none focus-visible:outline-none focus:border-navy-600 focus:shadow-[0_0_0_3px_rgb(27_95_163/0.18)] disabled:bg-canvas disabled:text-subtle';
+
+/** Label + control + helper/error, with ids wired for screen readers. */
+export function Field({ label, required, hint, error, children, className = '' }) {
+  const id = useId();
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  return (
+    <div className={className}>
+      {label && (
+        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">
+          {label}
+          {required && (
+            <span className="ml-0.5 text-issue-ink" aria-hidden="true">
+              *
+            </span>
+          )}
+        </label>
+      )}
+      {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
+      {hint && !error && (
+        <p id={hintId} className="mt-1.5 text-xs leading-relaxed text-subtle">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="mt-1.5 text-xs font-medium text-issue-ink">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export const TextInput = forwardRef(function TextInput({ className = '', invalid, ...props }, ref) {
+  return (
+    <input
+      ref={ref}
+      className={`${control} h-11 ${props['aria-invalid'] || invalid ? 'border-issue' : 'border-line-strong'} ${className}`}
+      {...props}
+    />
+  );
+});
+
+export const TextArea = forwardRef(function TextArea({ className = '', ...props }, ref) {
+  return (
+    <textarea
+      ref={ref}
+      className={`${control} py-2.5 leading-relaxed ${props['aria-invalid'] ? 'border-issue' : 'border-line-strong'} ${className}`}
+      {...props}
+    />
+  );
+});
+
+export const Select = forwardRef(function Select({ className = '', children, ...props }, ref) {
+  return (
+    <div className={`relative ${className}`}>
+      <select
+        ref={ref}
+        className={`${control} h-11 appearance-none pr-9 ${props['aria-invalid'] ? 'border-issue' : 'border-line-strong'}`}
+        {...props}
+      >
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden="true" />
+    </div>
+  );
+});
+
+export function SearchInput({ value, onChange, placeholder = 'Search', label = 'Search', className = '' }) {
+  return (
+    <div className={`relative ${className}`}>
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden="true" />
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={label}
+        className={`${control} h-11 border-line-strong pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden`}
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange('')}
+          aria-label="Clear search"
+          className="absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-subtle hover:bg-navy-50 hover:text-ink"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Switch control (role="switch"). */
+export function Toggle({ checked, onChange, label, showLabel = false, disabled = false, size = 'md' }) {
+  const track = size === 'sm' ? 'h-5 w-9' : 'h-6 w-11';
+  const knob = size === 'sm' ? 'size-4' : 'size-5';
+  const shift = size === 'sm' ? 'translate-x-4' : 'translate-x-5';
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={showLabel ? undefined : label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className="group inline-flex min-h-11 items-center gap-2.5 rounded-md disabled:opacity-60"
+    >
+      <span
+        className={`relative inline-flex ${track} shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 ${
+          checked ? 'bg-navy-800 group-hover:bg-navy-700' : 'bg-line-strong group-hover:bg-[#c3ccd8]'
+        }`}
+      >
+        <span
+          className={`${knob} rounded-full bg-white shadow-[0_1px_2px_rgb(0_31_62/0.3)] transition-transform duration-150 ease-[var(--ease-out-strong)] ${
+            checked ? shift : 'translate-x-0'
+          }`}
+        />
+      </span>
+      {showLabel && <span className="text-sm text-ink">{label}</span>}
+    </button>
+  );
+}

@@ -1,0 +1,195 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/*
+  Design tokens
+  - Navy #003D79 is the dominant brand color (sidebar, primary actions, headings).
+  - Yellow #FFB700 is the single accent: active navigation marker, the logo bar,
+    and the one "Check Content" action on the checker page.
+  - Cool grey family only (all neutrals lean blue to sit with navy).
+  - Status colors keep the spec values for fills/icons; the *-ink variants are
+    darker so status text passes WCAG AA on white and on the tinted backgrounds.
+  - Text secondary #68778A (spec) passes AA on white only (4.6:1), so text on the
+    #F5F7FA canvas uses --color-muted #56667A (5.0:1).
+  Radius rule: cards and panels 12px (rounded-xl), controls 8px (rounded-lg),
+  tags 6px (rounded-md), switches and avatars round.
+*/
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-navy-950: #001F3E;
+  --color-navy-900: #002B57;
+  --color-navy-800: #003D79;
+  --color-navy-700: #0B4C8C;
+  --color-navy-600: #1B5FA3;
+  --color-navy-200: #BCD0E6;
+  --color-navy-100: #D9E6F3;
+  --color-navy-50: #EAF1F8;
+
+  --color-gold-600: #E0A100;
+  --color-gold-500: #FFB700;
+  --color-gold-100: #FFF3D1;
+
+  --color-canvas: #F5F7FA;
+  --color-surface: #FFFFFF;
+  --color-line: #E5EAF0;
+  --color-line-strong: #D2DAE4;
+  --color-ink: #1B2635;
+  --color-ink-2: #344256;
+  --color-muted: #56667A;
+  --color-subtle: #68778A;
+
+  --color-pass: #16A34A;
+  --color-pass-ink: #15803D;
+  --color-pass-bg: #EDFAF2;
+  --color-pass-line: #BFE6CC;
+
+  --color-warn: #EAB308;
+  --color-warn-ink: #8A5A00;
+  --color-warn-bg: #FEF8E7;
+  --color-warn-line: #F3DD93;
+
+  --color-issue: #DC2626;
+  --color-issue-ink: #B91C1C;
+  --color-issue-bg: #FEF2F2;
+  --color-issue-line: #F6C7C7;
+
+  --color-na: #94A3B8;
+  --color-na-ink: #56667A;
+  --color-na-bg: #F1F4F8;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --animate-fade-in: fade-in 160ms var(--ease-out-strong);
+  --animate-pop-in: pop-in 180ms var(--ease-out-strong);
+  --animate-slide-in: slide-in 220ms var(--ease-out-strong);
+  --animate-mark-pulse: mark-pulse 1.2s var(--ease-out-strong);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.96) translateY(4px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes mark-pulse {
+    0% { box-shadow: 0 0 0 0 rgb(0 61 121 / 0.45); }
+    100% { box-shadow: 0 0 0 8px rgb(0 61 121 / 0); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: var(--color-navy-100);
+    color: var(--color-navy-950);
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  [role="option"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-navy-600);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-gold-500);
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Scrollbars themed to the cool grey family */
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  /* Highlighter-pen marks: the identity motif of the checker. A tinted band
+     with a solid underline in the status color, like an editor's markup. */
+  .mark {
+    border-radius: 3px;
+    padding: 0 1px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease-out-strong);
+  }
+  .mark-issue {
+    background: #fde2e2;
+    box-shadow: inset 0 -2px 0 var(--color-issue);
+  }
+  .mark-warning {
+    background: #fdf0c4;
+    box-shadow: inset 0 -2px 0 var(--color-warn);
+  }
+  .mark-issue:hover {
+    background: #fbd0d0;
+  }
+  .mark-warning:hover {
+    background: #fbe7a6;
+  }
+  .mark-active {
+    outline: 2px solid var(--color-navy-800);
+    outline-offset: 1px;
+    animation: var(--animate-mark-pulse);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+}
