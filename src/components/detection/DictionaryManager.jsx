@@ -75,11 +75,11 @@ export function DictionaryManager({ schema, entries, usedByText, onSave, onDelet
 
       {children}
 
-      <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-5 md:flex-row md:items-center">
-        <SearchInput value={query} onChange={resetPage(setQuery)} placeholder={`Search ${schema.tab.toLowerCase()}`} label={`Search ${schema.tab}`} className="md:max-w-xs md:flex-1" />
-        <div className="grid grid-cols-2 gap-3 md:flex">
+      <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-5 xl:flex-row xl:items-center">
+        <SearchInput value={query} onChange={resetPage(setQuery)} placeholder={`Search ${schema.tab.toLowerCase()}`} label={`Search ${schema.tab}`} className="xl:max-w-xs xl:flex-1" />
+        <div className="grid grid-cols-2 gap-3 xl:flex">
           {schema.filter ? (
-            <Select value={filter} onChange={(e) => resetPage(setFilter)(e.target.value)} aria-label="Filter by category" className="md:w-52">
+            <Select value={filter} onChange={(e) => resetPage(setFilter)(e.target.value)} aria-label="Filter by category" className="xl:w-52">
               <option value="all">{schema.filter.label}</option>
               {schema.filter.options.map((o) => (
                 <option key={optionValue(o)} value={optionValue(o)}>
@@ -88,13 +88,13 @@ export function DictionaryManager({ schema, entries, usedByText, onSave, onDelet
               ))}
             </Select>
           ) : null}
-          <Select value={status} onChange={(e) => resetPage(setStatus)(e.target.value)} aria-label="Filter by status" className="md:w-40">
+          <Select value={status} onChange={(e) => resetPage(setStatus)(e.target.value)} aria-label="Filter by status" className="xl:w-40">
             <option value="all">All statuses</option>
             <option value="active">Enabled</option>
             <option value="inactive">Disabled</option>
           </Select>
         </div>
-        <p className="num text-sm text-subtle md:ml-auto" aria-live="polite">
+        <p className="num text-sm text-subtle xl:ml-auto" aria-live="polite">
           {filtered.length === entries.length ? `${entries.length} entries` : `${filtered.length} of ${entries.length}`}
         </p>
       </div>
@@ -125,7 +125,7 @@ export function DictionaryManager({ schema, entries, usedByText, onSave, onDelet
         />
       ) : (
         <>
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto xl:block">
             <table className="w-full text-sm">
               <caption className="sr-only">{schema.tab}</caption>
               <thead className="border-b border-line bg-canvas/70 text-left text-xs text-muted">
@@ -170,7 +170,7 @@ export function DictionaryManager({ schema, entries, usedByText, onSave, onDelet
             </table>
           </div>
 
-          <ul className="divide-y divide-line md:hidden">
+          <ul className="divide-y divide-line xl:hidden">
             {visible.map((e) => (
               <li key={e.id} className="px-4 py-3.5">
                 <div className="flex items-start justify-between gap-3">

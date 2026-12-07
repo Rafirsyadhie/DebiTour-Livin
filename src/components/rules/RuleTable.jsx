@@ -19,7 +19,7 @@ export function RuleTable({ rules, onEdit, onDelete, onToggle }) {
   return (
     <>
       {/* Desktop: full table */}
-      <div className="hidden overflow-x-auto lg:block">
+      <div className="hidden overflow-x-auto xl:block">
         <table className="w-full text-sm">
           <caption className="sr-only">Compliance rules</caption>
           <thead className="border-b border-line bg-canvas/70 text-left text-xs text-muted">
@@ -59,7 +59,7 @@ export function RuleTable({ rules, onEdit, onDelete, onToggle }) {
                 <td className="px-3 py-1.5">
                   <div className="flex items-center gap-2">
                     <Toggle size="sm" checked={rule.active !== false} onChange={(v) => onToggle(rule, v)} label={`${rule.name} active`} />
-                    <span className="text-xs text-subtle">{rule.active === false ? 'Inactive' : 'Active'}</span>
+                    <span className="hidden text-xs text-subtle 2xl:inline">{rule.active === false ? 'Inactive' : 'Active'}</span>
                   </div>
                 </td>
                 <td className="num whitespace-nowrap px-3 py-3.5 text-ink-2">{formatDate(rule.updatedAt)}</td>
@@ -76,7 +76,7 @@ export function RuleTable({ rules, onEdit, onDelete, onToggle }) {
       </div>
 
       {/* Tablet and mobile: one card per rule */}
-      <ul className="divide-y divide-line lg:hidden">
+      <ul className="divide-y divide-line xl:hidden">
         {rules.map((rule, i) => (
           <li key={rule.id} className={`px-4 py-4 sm:px-5 ${rule.active === false ? 'bg-canvas/50' : ''}`}>
             <div className="flex items-start gap-3">

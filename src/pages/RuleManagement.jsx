@@ -64,10 +64,10 @@ export default function RuleManagement() {
       />
 
       <section className="rounded-xl border border-line bg-surface">
-        <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5 md:flex-row md:items-center">
-          <SearchInput value={query} onChange={setQuery} placeholder="Search by ID, name or description" label="Search rules" className="md:max-w-sm md:flex-1" />
-          <div className="grid grid-cols-2 gap-3 md:flex">
-            <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category" className="md:w-52">
+        <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5 xl:flex-row xl:items-center">
+          <SearchInput value={query} onChange={setQuery} placeholder="Search by ID, name or description" label="Search rules" className="xl:max-w-sm xl:flex-1" />
+          <div className="grid grid-cols-2 gap-3 xl:flex">
+            <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category" className="xl:w-52">
               <option value="all">All categories</option>
               {usedCategories.map((c) => (
                 <option key={c} value={c}>
@@ -75,13 +75,13 @@ export default function RuleManagement() {
                 </option>
               ))}
             </Select>
-            <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status" className="md:w-40">
+            <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status" className="xl:w-40">
               <option value="all">All statuses</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
             </Select>
           </div>
-          <p className="num text-sm text-subtle md:ml-auto" aria-live="polite">
+          <p className="num text-sm text-subtle xl:ml-auto" aria-live="polite">
             {filtering ? `${filtered.length} of ${rules.length} rules` : `${rules.length} rules · ${activeCount} active`}
           </p>
         </div>

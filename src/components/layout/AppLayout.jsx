@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router';
 import { LoaderCircle, TriangleAlert } from 'lucide-react';
 import { SidebarContent } from './Sidebar.jsx';
 import { Header } from './Header.jsx';
+import { breadcrumbFor } from './navigation.js';
 import { useAppData } from '../../context/AppDataContext.jsx';
 import { useLocalStorage } from '../../hooks/useLocalStorage.js';
 
@@ -26,6 +27,13 @@ export function AppLayout() {
     setDrawerOpen(false);
     if (!hash) window.scrollTo({ top: 0 });
   }, [pathname, hash]);
+
+  // Name the browser tab after the current page.
+  useEffect(() => {
+    const trail = breadcrumbFor(pathname);
+    const page = pathname === '/' ? null : trail[trail.length - 1].label;
+    document.title = page ? `${page} · Marketing Compliance Checker` : 'Marketing Compliance Checker';
+  }, [pathname]);
 
   // Scroll to an in-page anchor such as /settings#profile once the page renders.
   useEffect(() => {

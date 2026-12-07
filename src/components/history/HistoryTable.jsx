@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Eye, ImageIcon, Trash2, Type } from 'lucide-react';
 import { IconButton } from '../common/Button.jsx';
 import { StatusBadge } from '../common/ui.jsx';
-import { formatDateTime } from '../../utils/format.js';
+import { formatDate, formatDateTime, formatTime } from '../../utils/format.js';
 
 function InputType({ entry }) {
   const image = entry.inputType === 'image';
@@ -15,8 +15,8 @@ function InputType({ entry }) {
   );
 }
 
-function SampleTag() {
-  return <span className="ml-1.5 inline-flex h-5 items-center rounded-md bg-na-bg px-1.5 align-middle text-[11px] font-medium text-na-ink">Sample</span>;
+function SampleTag({ className = '' }) {
+  return <span className={`inline-flex h-5 items-center rounded-md bg-na-bg px-1.5 align-middle text-[11px] font-medium text-na-ink ${className}`}>Sample</span>;
 }
 
 function Counts({ summary }) {
@@ -52,7 +52,7 @@ function Preview({ entry }) {
 export function HistoryTable({ entries, onDelete }) {
   return (
     <>
-      <div className="hidden overflow-x-auto lg:block">
+      <div className="hidden overflow-x-auto xl:block">
         <table className="w-full text-sm">
           <caption className="sr-only">Check history</caption>
           <thead className="border-b border-line bg-canvas/70 text-left text-xs text-muted">
@@ -65,7 +65,7 @@ export function HistoryTable({ entries, onDelete }) {
               <th scope="col" className="px-2 py-3 text-right font-medium">Passed</th>
               <th scope="col" className="px-2 py-3 text-right font-medium">Warning</th>
               <th scope="col" className="px-2 py-3 text-right font-medium">Issue</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Action</th>
+              <th scope="col" className="px-3 py-3 text-right font-medium">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -75,22 +75,29 @@ export function HistoryTable({ entries, onDelete }) {
                   <Link to={`/history/${h.id}`} className="num font-semibold text-navy-800 hover:underline">
                     {h.id}
                   </Link>
-                  {h.sample && <SampleTag />}
+                  {h.sample && (
+                    <span className="mt-1 block">
+                      <SampleTag />
+                    </span>
+                  )}
                 </td>
-                <td className="max-w-md min-w-56 px-3 py-3.5">
+                <td className="max-w-sm min-w-44 px-3 py-3.5">
                   <Preview entry={h} />
                 </td>
                 <td className="whitespace-nowrap px-3 py-3.5">
                   <InputType entry={h} />
                 </td>
-                <td className="num whitespace-nowrap px-3 py-3.5 text-ink-2">{formatDateTime(h.createdAt)}</td>
+                <td className="num whitespace-nowrap px-3 py-3.5 text-ink-2">
+                  {formatDate(h.createdAt)}
+                  <span className="block text-xs text-subtle">{formatTime(h.createdAt)}</span>
+                </td>
                 <td className="px-3 py-3">
                   <StatusBadge status={h.overallStatus} size="sm" />
                 </td>
                 <td className={`num px-2 py-3.5 text-right ${h.summary.pass ? 'text-pass-ink' : 'text-subtle'}`}>{h.summary.pass}</td>
                 <td className={`num px-2 py-3.5 text-right ${h.summary.warning ? 'font-medium text-warn-ink' : 'text-subtle'}`}>{h.summary.warning}</td>
                 <td className={`num px-2 py-3.5 text-right ${h.summary.issue ? 'font-semibold text-issue-ink' : 'text-subtle'}`}>{h.summary.issue}</td>
-                <td className="px-4 py-2">
+                <td className="px-3 py-2">
                   <div className="flex justify-end gap-1">
                     <Link
                       to={`/history/${h.id}`}
@@ -109,7 +116,7 @@ export function HistoryTable({ entries, onDelete }) {
         </table>
       </div>
 
-      <ul className="divide-y divide-line lg:hidden">
+      <ul className="divide-y divide-line xl:hidden">
         {entries.map((h) => (
           <li key={h.id} className="flex items-start gap-3 px-4 py-4 sm:px-5">
             <Link to={`/history/${h.id}`} className="min-w-0 flex-1">

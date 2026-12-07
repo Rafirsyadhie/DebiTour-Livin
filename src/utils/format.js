@@ -5,6 +5,8 @@ const dayLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'shor
 export const formatDateTime = (iso) => (iso ? dateTime.format(new Date(iso)) : '-');
 export const formatDate = (iso) => (iso ? dateOnly.format(new Date(iso)) : '-');
 export const formatDay = (date) => dayLabel.format(date);
+const timeOnly = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+export const formatTime = (iso) => (iso ? timeOnly.format(new Date(iso)) : '-');
 
 export function relativeTime(iso, now = Date.now()) {
   const diff = Math.round((now - new Date(iso).getTime()) / 1000);

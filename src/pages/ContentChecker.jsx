@@ -169,7 +169,7 @@ export default function ContentChecker() {
           <Tabs tabs={TABS} value={tab} onChange={switchTab} label="Input type" />
           <p className="num text-xs text-subtle">
             {activeCount} active {activeCount === 1 ? 'rule' : 'rules'} ·{' '}
-            {(detection.forbiddenWords?.length || 0) + (detection.forbiddenPhrases?.length || 0)} dictionary entries
+            {(detection.forbiddenWords?.length || 0) + (detection.forbiddenPhrases?.length || 0)} forbidden words and phrases
           </p>
         </div>
         <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="px-4 py-4 sm:px-5 sm:py-5">
@@ -210,7 +210,10 @@ export default function ContentChecker() {
         <div className="flex flex-col-reverse gap-3 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <p className="text-xs leading-relaxed text-subtle">
             Results are an initial screening aid and still need validation by a reviewer.
-            <span className="hidden lg:inline"> Press Ctrl + Enter to check.</span>
+            <span className="hidden xl:inline">
+              {' '}
+              Press <kbd className="rounded border border-line-strong bg-canvas px-1 font-sans text-[11px] whitespace-nowrap text-ink-2">Ctrl + Enter</kbd> to check.
+            </span>
           </p>
           <Button
             variant="accent"

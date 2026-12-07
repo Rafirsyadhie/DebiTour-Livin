@@ -97,34 +97,34 @@ export default function CheckHistory() {
           />
         ) : (
           <>
-            <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5 xl:flex-row xl:items-start">
+            <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5 min-[1360px]:flex-row min-[1360px]:items-start">
               <SearchInput
                 value={query}
                 onChange={update(setQuery)}
                 placeholder="Search by check ID, content or file name"
                 label="Search history"
-                className="xl:max-w-sm xl:flex-1"
+                className="min-[1360px]:max-w-sm min-[1360px]:flex-1"
               />
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:flex">
-                <Select value={status} onChange={(e) => update(setStatus)(e.target.value)} aria-label="Filter by overall status" className="xl:w-40">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 min-[1360px]:flex">
+                <Select value={status} onChange={(e) => update(setStatus)(e.target.value)} aria-label="Filter by overall status" className="min-[1360px]:w-40">
                   {STATUS_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
                     </option>
                   ))}
                 </Select>
-                <Select value={inputType} onChange={(e) => update(setInputType)(e.target.value)} aria-label="Filter by input type" className="xl:w-36">
+                <Select value={inputType} onChange={(e) => update(setInputType)(e.target.value)} aria-label="Filter by input type" className="min-[1360px]:w-36">
                   <option value="all">All inputs</option>
                   <option value="text">Text</option>
                   <option value="image">Image</option>
                 </Select>
                 <label className="col-span-2 flex items-center gap-2 sm:col-span-1">
                   <span className="w-10 shrink-0 text-sm text-muted sm:w-auto">From</span>
-                  <TextInput type="date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} invalid={Boolean(dateError)} className="min-w-0 xl:w-40" />
+                  <TextInput type="date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} invalid={Boolean(dateError)} className="min-w-0 min-[1360px]:w-40" />
                 </label>
                 <label className="col-span-2 flex items-center gap-2 sm:col-span-1">
                   <span className="w-10 shrink-0 text-sm text-muted sm:w-auto">To</span>
-                  <TextInput type="date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} invalid={Boolean(dateError)} className="min-w-0 xl:w-40" />
+                  <TextInput type="date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} invalid={Boolean(dateError)} className="min-w-0 min-[1360px]:w-40" />
                 </label>
               </div>
             </div>
