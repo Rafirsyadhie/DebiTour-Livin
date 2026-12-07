@@ -54,9 +54,12 @@ export function SidebarContent({ collapsed = false, onToggleCollapse, onNavigate
       <div className={`flex h-16 shrink-0 items-center gap-3 border-b border-white/10 ${collapsed ? 'justify-center px-2' : 'px-4'}`}>
         <AppMark />
         {!collapsed && (
-          <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-[14px] font-semibold">Marketing Compliance Checker</p>
-            <p className="mt-0.5 text-[11px] font-medium text-gold-500">Internal Tool</p>
+          <div className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.2]">
+            <p>Marketing Compliance</p>
+            <p className="flex items-center gap-2">
+              Checker
+              <span className="rounded bg-gold-500 px-1.5 py-px text-[10px] font-semibold leading-4 text-navy-950">Internal Tool</span>
+            </p>
           </div>
         )}
         {mobile && (

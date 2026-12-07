@@ -9,7 +9,8 @@ function Notifications() {
   const { history, app, updateApp } = useAppData();
   const flagged = history.filter((h) => h.overallStatus === 'ISSUE' || h.overallStatus === 'WARNING');
   const seenAt = app.notificationsSeenAt ? new Date(app.notificationsSeenAt).getTime() : 0;
-  const unread = flagged.filter((h) => new Date(h.createdAt).getTime() > seenAt).length;
+  // Sample checks seeded on first launch never count as new notifications.
+  const unread = flagged.filter((h) => !h.sample && new Date(h.createdAt).getTime() > seenAt).length;
   const latest = flagged.slice(0, 5);
 
   return (
