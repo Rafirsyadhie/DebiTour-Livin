@@ -125,7 +125,7 @@ export function ResultView({ entry, text = entry.text, onCheckAgain, checkAgainD
                   aria-pressed={active}
                   disabled={!n && f.id !== 'all'}
                   onClick={() => setFilter(f.id)}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 ${
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors pointer-coarse:h-11 duration-150 disabled:cursor-not-allowed disabled:opacity-45 ${
                     active ? 'border-navy-800 bg-navy-800 text-white' : 'border-line-strong bg-surface text-ink-2 hover:bg-navy-50'
                   }`}
                 >

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, Download, Eraser, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { ENGINE_KIND, ENGINE_VERSION } from '../engine/constants.js';
@@ -57,8 +57,12 @@ export default function Settings() {
   const [importErrors, setImportErrors] = useState([]);
   const [limitChange, setLimitChange] = useState(null);
 
-  // Recomputed whenever stored data changes.
-  const usage = useMemo(() => storageUsageBytes(), [rules, detection, history, app]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Measured after the stores have written to LocalStorage, so the figure is current.
+  const [usage, setUsage] = useState(() => storageUsageBytes());
+  useEffect(() => {
+    const t = setTimeout(() => setUsage(storageUsageBytes()), 0);
+    return () => clearTimeout(t);
+  }, [rules, detection, history, app]);
   const activeRules = rules.filter((r) => r.active !== false).length;
   const storedTexts = history.filter((h) => h.text).length;
 
@@ -181,8 +185,8 @@ export default function Settings() {
                 Remove text
               </Button>
             </SettingsRow>
-            <SettingsRow title="History limit" description="The oldest checks are removed when the limit is reached.">
-              <Select value={app.historyLimit} onChange={(e) => changeLimit(e.target.value)} aria-label="History limit" className="w-40">
+            <SettingsRow title="History limit" htmlFor="history-limit" description="The oldest checks are removed when the limit is reached.">
+              <Select id="history-limit" value={app.historyLimit} onChange={(e) => changeLimit(e.target.value)} className="w-40">
                 {HISTORY_LIMITS.map((n) => (
                   <option key={n} value={n}>
                     {n} checks

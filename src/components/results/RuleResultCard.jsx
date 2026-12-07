@@ -63,7 +63,7 @@ function FindingItem({ finding: f, active, canLocate, onLocate }) {
                 <button
                   type="button"
                   onClick={() => onLocate(f.id)}
-                  className="no-print -my-1.5 inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-navy-800 transition-colors duration-150 hover:bg-navy-50"
+                  className="no-print -my-1.5 inline-flex h-8 items-center gap-1.5 rounded-md px-2 pointer-coarse:my-0 pointer-coarse:h-11 text-sm font-semibold text-navy-800 transition-colors duration-150 hover:bg-navy-50"
                 >
                   <ScanText className="size-4" aria-hidden="true" />
                   Show in text
@@ -102,7 +102,7 @@ export function RuleResultCard({ result: r, expanded, onToggle, activeId, canLoc
           <StatusBadge status={r.status} size="sm" className="w-[84px] justify-center" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-ink">{r.ruleName}</span>
-            <span className="mt-0.5 block text-xs text-subtle">
+            <span className="mt-0.5 block text-xs text-muted">
               {r.ruleId} · {r.category}
             </span>
           </span>

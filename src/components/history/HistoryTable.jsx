@@ -70,7 +70,7 @@ export function HistoryTable({ entries, onDelete }) {
           </thead>
           <tbody className="divide-y divide-line">
             {entries.map((h) => (
-              <tr key={h.id} className="align-top hover:bg-navy-50/40">
+              <tr key={h.id} className="align-top">
                 <td className="whitespace-nowrap px-4 py-3.5">
                   <Link to={`/history/${h.id}`} className="num font-semibold text-navy-800 hover:underline">
                     {h.id}
@@ -103,7 +103,7 @@ export function HistoryTable({ entries, onDelete }) {
                       to={`/history/${h.id}`}
                       aria-label={`View ${h.id}`}
                       title={`View ${h.id}`}
-                      className="inline-flex size-9 items-center justify-center rounded-lg text-ink-2 transition-colors duration-150 hover:bg-navy-50 hover:text-navy-800"
+                      className="inline-flex size-9 items-center justify-center rounded-lg text-ink-2 transition-colors duration-150 hover:bg-navy-50 hover:text-navy-800 pointer-coarse:size-11"
                     >
                       <Eye className="size-[18px]" aria-hidden="true" />
                     </Link>

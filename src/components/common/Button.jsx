@@ -13,7 +13,7 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: 'h-9 px-3 text-sm gap-1.5',
+  sm: 'h-9 px-3 text-sm gap-1.5 pointer-coarse:h-11',
   md: 'h-11 px-4 text-sm gap-2',
   lg: 'h-12 px-5 text-[15px] gap-2',
 };
@@ -41,7 +41,7 @@ export const IconButton = forwardRef(function IconButton(
   { icon: Icon, label, variant = 'ghost', size = 'md', className = '', type = 'button', ...props },
   ref,
 ) {
-  const dims = size === 'sm' ? 'size-9' : 'size-11';
+  const dims = size === 'sm' ? 'size-9 pointer-coarse:size-11' : 'size-11';
   return (
     <button
       ref={ref}

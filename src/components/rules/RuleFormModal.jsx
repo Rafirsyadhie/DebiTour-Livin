@@ -295,7 +295,7 @@ export function RuleFormModal({ open, rule, categories, onClose, onSave }) {
         <div className="flex items-center justify-between gap-4 rounded-lg bg-canvas px-4 py-2">
           <div>
             <p className="text-sm font-medium text-ink">Active</p>
-            <p className="text-xs text-subtle">Inactive rules are skipped during checks.</p>
+            <p className="text-xs text-muted">Inactive rules are skipped during checks.</p>
           </div>
           <Toggle checked={state.active} onChange={(v) => set({ active: v })} label="Rule active" />
         </div>

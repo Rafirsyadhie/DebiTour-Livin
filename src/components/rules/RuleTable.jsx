@@ -37,7 +37,7 @@ export function RuleTable({ rules, onEdit, onDelete, onToggle }) {
           </thead>
           <tbody className="divide-y divide-line">
             {rules.map((rule, i) => (
-              <tr key={rule.id} className={`align-top hover:bg-navy-50/40 ${rule.active === false ? 'bg-canvas/50' : ''}`}>
+              <tr key={rule.id} className="align-top">
                 <td className="num px-4 py-3.5 text-subtle">{i + 1}</td>
                 <td className="num whitespace-nowrap px-3 py-3.5 font-semibold text-navy-800">{rule.id}</td>
                 <td className="min-w-44 px-3 py-3.5">
@@ -78,7 +78,7 @@ export function RuleTable({ rules, onEdit, onDelete, onToggle }) {
       {/* Tablet and mobile: one card per rule */}
       <ul className="divide-y divide-line xl:hidden">
         {rules.map((rule, i) => (
-          <li key={rule.id} className={`px-4 py-4 sm:px-5 ${rule.active === false ? 'bg-canvas/50' : ''}`}>
+          <li key={rule.id} className="px-4 py-4 sm:px-5">
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <p className="num text-xs font-semibold text-navy-800">

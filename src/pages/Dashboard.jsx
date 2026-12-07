@@ -48,7 +48,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setConfirmSamples(true)}
-            className="h-9 shrink-0 rounded-lg px-3 font-semibold text-navy-800 hover:bg-white max-sm:ml-4"
+            className="h-9 shrink-0 rounded-lg px-3 font-semibold text-navy-800 hover:bg-white max-sm:ml-4 pointer-coarse:h-11"
           >
             Remove sample data
           </button>

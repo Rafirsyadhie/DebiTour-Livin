@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pencil, Plus, SearchX, Trash2 } from 'lucide-react';
 import { Button, IconButton } from '../common/Button.jsx';
-import { SearchInput, Select, Toggle } from '../common/Fields.jsx';
+import { FilterField, SearchInput, Select, Toggle } from '../common/Fields.jsx';
 import { EmptyState, Pagination, SeverityTag } from '../common/ui.jsx';
 import { ConfirmDialog } from '../common/ConfirmDialog.jsx';
 import { useToast } from '../common/Toast.jsx';
@@ -75,11 +75,15 @@ export function DictionaryManager({ schema, entries, usedByText, onSave, onDelet
 
       {children}
 
-      <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-5 xl:flex-row xl:items-center">
-        <SearchInput value={query} onChange={resetPage(setQuery)} placeholder={`Search ${schema.tab.toLowerCase()}`} label={`Search ${schema.tab}`} className="xl:max-w-xs xl:flex-1" />
+      <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-5 xl:flex-row xl:items-end">
+        <FilterField label={`Search ${schema.tab}`} className="xl:max-w-xs xl:flex-1">
+          {(id) => <SearchInput id={id} value={query} onChange={resetPage(setQuery)} placeholder="Type to filter the list" />}
+        </FilterField>
         <div className="grid grid-cols-2 gap-3 xl:flex">
           {schema.filter ? (
-            <Select value={filter} onChange={(e) => resetPage(setFilter)(e.target.value)} aria-label="Filter by category" className="xl:w-52">
+            <FilterField label={schema.filter.field.charAt(0).toUpperCase() + schema.filter.field.slice(1)} className="xl:w-52">
+            {(id) => (
+            <Select id={id} value={filter} onChange={(e) => resetPage(setFilter)(e.target.value)}>
               <option value="all">{schema.filter.label}</option>
               {schema.filter.options.map((o) => (
                 <option key={optionValue(o)} value={optionValue(o)}>
@@ -87,14 +91,20 @@ export function DictionaryManager({ schema, entries, usedByText, onSave, onDelet
                 </option>
               ))}
             </Select>
+            )}
+            </FilterField>
           ) : null}
-          <Select value={status} onChange={(e) => resetPage(setStatus)(e.target.value)} aria-label="Filter by status" className="xl:w-40">
-            <option value="all">All statuses</option>
-            <option value="active">Enabled</option>
-            <option value="inactive">Disabled</option>
-          </Select>
+          <FilterField label="Status" className="xl:w-40">
+            {(id) => (
+              <Select id={id} value={status} onChange={(e) => resetPage(setStatus)(e.target.value)}>
+                <option value="all">All statuses</option>
+                <option value="active">Enabled</option>
+                <option value="inactive">Disabled</option>
+              </Select>
+            )}
+          </FilterField>
         </div>
-        <p className="num text-sm text-subtle xl:ml-auto" aria-live="polite">
+        <p className="num text-sm text-subtle xl:ml-auto xl:pb-3" aria-live="polite">
           {filtered.length === entries.length ? `${entries.length} entries` : `${filtered.length} of ${entries.length}`}
         </p>
       </div>
@@ -141,7 +151,7 @@ export function DictionaryManager({ schema, entries, usedByText, onSave, onDelet
               </thead>
               <tbody className="divide-y divide-line">
                 {visible.map((e) => (
-                  <tr key={e.id} className={`align-top hover:bg-navy-50/40 ${e.active === false ? 'text-subtle' : 'text-ink-2'}`}>
+                  <tr key={e.id} className={`align-top ${e.active === false ? 'text-subtle' : 'text-ink-2'}`}>
                     {schema.columns.map((c) => (
                       <td key={c.key} className={`px-4 py-3 first:pl-5 ${c.wide ? 'min-w-56 max-w-sm' : 'whitespace-nowrap'}`}>
                         <Cell column={c} entry={e} />

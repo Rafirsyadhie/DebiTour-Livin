@@ -66,7 +66,7 @@ function Notifications() {
             <p className="px-4 py-6 text-center text-sm text-subtle">No flagged checks yet.</p>
           )}
           <div className="border-t border-line p-2">
-            <Link to="/history" onClick={close} className="block rounded-lg px-3 py-2 text-center text-sm font-medium text-navy-800 hover:bg-navy-50">
+            <Link to="/history" onClick={close} className="block rounded-lg px-3 py-2.5 text-center text-sm font-medium text-navy-800 hover:bg-navy-50 pointer-coarse:py-3">
               Open check history
             </Link>
           </div>

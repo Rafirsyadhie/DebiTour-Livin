@@ -11,7 +11,7 @@ export function RecentActivity({ history }) {
       description="Latest checks saved in this browser"
       bodyClassName="p-0"
       actions={
-        <Link to="/history" className="rounded-md px-2 py-1.5 text-sm font-medium text-navy-800 hover:bg-navy-50">
+        <Link to="/history" className="inline-flex h-9 items-center rounded-md px-2 text-sm font-medium text-navy-800 hover:bg-navy-50 pointer-coarse:h-11">
           View all history
         </Link>
       }

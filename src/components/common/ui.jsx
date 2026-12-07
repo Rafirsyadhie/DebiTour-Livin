@@ -139,7 +139,7 @@ export function Pagination({ page, pageCount, onChange, total, pageSize }) {
           onClick={() => onChange(page - 1)}
           disabled={page <= 1}
           aria-label="Previous page"
-          className="flex size-9 items-center justify-center rounded-lg text-ink-2 hover:bg-navy-50 disabled:text-line-strong disabled:hover:bg-transparent"
+          className="flex size-9 items-center justify-center rounded-lg text-ink-2 hover:bg-navy-50 disabled:text-line-strong disabled:hover:bg-transparent pointer-coarse:size-11"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
         </button>
@@ -151,7 +151,7 @@ export function Pagination({ page, pageCount, onChange, total, pageSize }) {
           onClick={() => onChange(page + 1)}
           disabled={page >= pageCount}
           aria-label="Next page"
-          className="flex size-9 items-center justify-center rounded-lg text-ink-2 hover:bg-navy-50 disabled:text-line-strong disabled:hover:bg-transparent"
+          className="flex size-9 items-center justify-center rounded-lg text-ink-2 hover:bg-navy-50 disabled:text-line-strong disabled:hover:bg-transparent pointer-coarse:size-11"
         >
           <ChevronRight className="size-4" aria-hidden="true" />
         </button>

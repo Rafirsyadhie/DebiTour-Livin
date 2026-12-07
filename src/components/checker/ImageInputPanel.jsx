@@ -42,11 +42,7 @@ function Dropzone({ onFile, error }) {
         setDragging(false);
         onFile(e.dataTransfer.files?.[0]);
       }}
-      onClick={(e) => {
-        // The input's own click bubbles here too; ignore it and clicks on the button.
-        if (e.target !== inputRef.current && !e.target.closest('button')) inputRef.current?.click();
-      }}
-      className={`flex min-h-72 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-150 sm:min-h-80 ${
+      className={`flex min-h-72 flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-150 sm:min-h-80 ${
         dragging ? 'border-navy-600 bg-navy-50' : error ? 'border-issue-line bg-issue-bg/40' : 'border-line-strong bg-canvas/50 hover:border-navy-200 hover:bg-navy-50/50'
       }`}
     >
@@ -54,7 +50,7 @@ function Dropzone({ onFile, error }) {
         <ImageUp className="size-6" aria-hidden="true" />
       </span>
       <p className="text-[15px] font-semibold text-ink">{dragging ? 'Drop the image to read its text' : 'Drag an image here, or browse'}</p>
-      <p className="mt-1 max-w-sm text-sm leading-relaxed text-subtle">
+      <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">
         JPG, JPEG, PNG or WEBP up to 10 MB. You can also paste a screenshot with Ctrl+V. Text is read in this browser; the image is not uploaded.
       </p>
       <Button variant="secondary" className="mt-5" onClick={() => inputRef.current?.click()}>
@@ -120,7 +116,7 @@ export function ImageInputPanel({ image, disabled, minConfidence, error: checkEr
     <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div>
         <div className="flex h-64 items-center justify-center overflow-hidden rounded-xl border border-line bg-canvas sm:h-80">
-          <img src={previewUrl} alt={`Preview of ${file.name}`} className="max-h-full max-w-full object-contain" />
+          <img src={previewUrl} alt={`Preview of ${file.name}`} className="h-full w-full object-contain" />
         </div>
         <div className="mt-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -141,12 +137,12 @@ export function ImageInputPanel({ image, disabled, minConfidence, error: checkEr
             <p className="flex items-center gap-2 text-sm font-semibold text-ink">
               <ScanText className="size-4 text-navy-800" aria-hidden="true" />
               {ocr.label || 'Reading text from image'}
-              {ocr.progress > 0 && <span className="num font-normal text-subtle">{Math.round(ocr.progress * 100)}%</span>}
+              {ocr.progress > 0 && <span className="num font-normal text-muted">{Math.round(ocr.progress * 100)}%</span>}
             </p>
             <div className="mt-3">
               <ProgressBar value={ocr.progress} label="OCR progress" />
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-subtle">The first image takes longer while the OCR engine and language data load.</p>
+            <p className="mt-3 text-xs leading-relaxed text-muted">The first image takes longer while the OCR engine and language data load.</p>
           </div>
         )}
 

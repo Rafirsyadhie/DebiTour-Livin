@@ -95,14 +95,14 @@ export async function copyText(value) {
 // mapped to plain equivalents and anything else unsupported is replaced.
 function pdfSafe(value) {
   return String(value ?? '')
-    .replace(/[‘’‚′]/g, "'")
-    .replace(/[“”„″]/g, '"')
-    .replace(/[–—−]/g, '-')
-    .replace(/…/g, '...')
-    .replace(/[•·]/g, '-')
-    .replace(/ /g, ' ')
-    .replace(/[\t]/g, '    ')
-    .replace(/[^\n\x20-\x7E¡-ÿ]/gu, '?');
+    .replace(/[\u2018\u2019\u201A\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u2033]/g, '"')
+    .replace(/[\u2013\u2014\u2212]/g, '-')
+    .replace(/\u2026/g, '...')
+    .replace(/[\u2022\u00B7]/g, '-')
+    .replace(/\u00A0/g, ' ')
+    .replace(/\t/g, '    ')
+    .replace(/[^\n\x20-\x7E\u00A1-\u00FF]/gu, '?');
 }
 
 const COLORS = {

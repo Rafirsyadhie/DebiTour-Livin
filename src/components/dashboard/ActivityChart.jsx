@@ -71,7 +71,7 @@ export function ActivityChart({ history }) {
                 type="button"
                 aria-pressed={days === r}
                 onClick={() => setDays(r)}
-                className={`num h-8 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                className={`num h-8 min-w-9 rounded-md px-2.5 text-xs font-semibold transition-colors pointer-coarse:h-11 pointer-coarse:min-w-11 ${
                   days === r ? 'bg-navy-800 text-white' : 'text-ink-2 hover:bg-navy-50'
                 }`}
               >
@@ -84,7 +84,7 @@ export function ActivityChart({ history }) {
             onClick={() => setView(view === 'chart' ? 'table' : 'chart')}
             aria-label={view === 'chart' ? 'Show data as table' : 'Show data as chart'}
             title={view === 'chart' ? 'Show as table' : 'Show as chart'}
-            className="flex size-9 items-center justify-center rounded-lg border border-line-strong text-ink-2 hover:bg-navy-50"
+            className="flex size-9 items-center justify-center rounded-lg border border-line-strong text-ink-2 hover:bg-navy-50 pointer-coarse:size-11"
           >
             {view === 'chart' ? <Table2 className="size-4" aria-hidden="true" /> : <BarChart3 className="size-4" aria-hidden="true" />}
           </button>

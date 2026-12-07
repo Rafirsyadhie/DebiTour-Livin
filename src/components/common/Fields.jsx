@@ -2,7 +2,7 @@ import { forwardRef, useId } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
 
 const control =
-  'w-full rounded-lg border bg-surface px-3 text-sm text-ink placeholder:text-subtle transition-[border-color,box-shadow] duration-150 focus:outline-none focus-visible:outline-none focus:border-navy-600 focus:shadow-[0_0_0_3px_rgb(27_95_163/0.18)] disabled:bg-canvas disabled:text-subtle';
+  'w-full rounded-lg border bg-surface px-3 text-sm text-ink placeholder:text-subtle transition-[border-color,box-shadow] duration-150 focus:outline-none focus-visible:outline-none focus:border-navy-600 focus:shadow-[0_0_0_3px_rgb(27_95_163/0.18)] focus-within:border-navy-600 focus-within:shadow-[0_0_0_3px_rgb(27_95_163/0.18)] disabled:bg-canvas disabled:text-subtle';
 
 /** Label + control + helper/error, with ids wired for screen readers. */
 export function Field({ label, required, hint, error, children, className = '' }) {
@@ -72,16 +72,30 @@ export const Select = forwardRef(function Select({ className = '', children, ...
   );
 });
 
-export function SearchInput({ value, onChange, placeholder = 'Search', label = 'Search', className = '' }) {
+/** Compact visible label above a filter control. children receives the control id. */
+export function FilterField({ label, className = '', children }) {
+  const id = useId();
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-1 block text-xs font-medium text-muted">
+        {label}
+      </label>
+      {children(id)}
+    </div>
+  );
+}
+
+export function SearchInput({ id, value, onChange, placeholder = 'Search', label = 'Search', className = '' }) {
   return (
     <div className={`relative ${className}`}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden="true" />
       <input
+        id={id}
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        aria-label={label}
+        aria-label={id ? undefined : label}
         className={`${control} h-11 border-line-strong pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden`}
       />
       {value && (
@@ -111,7 +125,7 @@ export function Toggle({ checked, onChange, label, showLabel = false, disabled =
       aria-label={showLabel ? undefined : label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="group inline-flex min-h-11 items-center gap-2.5 rounded-md disabled:opacity-60"
+      className="group inline-flex min-h-11 min-w-11 items-center gap-2.5 rounded-md disabled:opacity-60"
     >
       <span
         className={`relative inline-flex ${track} shrink-0 items-center rounded-full p-0.5 transition-colors duration-150 ${
@@ -156,7 +170,7 @@ export function Segmented({ name, value, onChange, options, label }) {
         return (
           <label
             key={o.value}
-            className={`relative flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy-600 ${
+            className={`relative flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium pointer-coarse:h-11 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy-600 ${
               active ? (o.activeClass || 'bg-navy-800 text-white') : 'text-ink-2 hover:bg-navy-50'
             }`}
           >

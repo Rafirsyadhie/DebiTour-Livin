@@ -4,7 +4,7 @@ import { History, ScanText, SearchX, Trash2 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { STATUS } from '../engine/constants.js';
 import { Button } from '../components/common/Button.jsx';
-import { SearchInput, Select, TextInput } from '../components/common/Fields.jsx';
+import { FilterField, SearchInput, Select, TextInput } from '../components/common/Fields.jsx';
 import { EmptyState, PageHeader, Pagination } from '../components/common/ui.jsx';
 import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
 import { useToast } from '../components/common/Toast.jsx';
@@ -97,35 +97,41 @@ export default function CheckHistory() {
           />
         ) : (
           <>
-            <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5 min-[1360px]:flex-row min-[1360px]:items-start">
-              <SearchInput
-                value={query}
-                onChange={update(setQuery)}
-                placeholder="Search by check ID, content or file name"
-                label="Search history"
-                className="min-[1360px]:max-w-sm min-[1360px]:flex-1"
-              />
+            <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5 min-[1360px]:flex-row min-[1360px]:items-end">
+              <FilterField label="Search history" className="min-[1360px]:max-w-sm min-[1360px]:flex-1">
+                {(id) => <SearchInput id={id} value={query} onChange={update(setQuery)} placeholder="Check ID, content or file name" />}
+              </FilterField>
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4 min-[1360px]:flex">
-                <Select value={status} onChange={(e) => update(setStatus)(e.target.value)} aria-label="Filter by overall status" className="min-[1360px]:w-40">
-                  {STATUS_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </Select>
-                <Select value={inputType} onChange={(e) => update(setInputType)(e.target.value)} aria-label="Filter by input type" className="min-[1360px]:w-36">
-                  <option value="all">All inputs</option>
-                  <option value="text">Text</option>
-                  <option value="image">Image</option>
-                </Select>
-                <label className="col-span-2 flex items-center gap-2 sm:col-span-1">
-                  <span className="w-10 shrink-0 text-sm text-muted sm:w-auto">From</span>
-                  <TextInput type="date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} invalid={Boolean(dateError)} className="min-w-0 min-[1360px]:w-40" />
-                </label>
-                <label className="col-span-2 flex items-center gap-2 sm:col-span-1">
-                  <span className="w-10 shrink-0 text-sm text-muted sm:w-auto">To</span>
-                  <TextInput type="date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} invalid={Boolean(dateError)} className="min-w-0 min-[1360px]:w-40" />
-                </label>
+                <FilterField label="Overall status" className="min-[1360px]:w-40">
+                  {(id) => (
+                    <Select id={id} value={status} onChange={(e) => update(setStatus)(e.target.value)}>
+                      {STATUS_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </FilterField>
+                <FilterField label="Input type" className="min-[1360px]:w-36">
+                  {(id) => (
+                    <Select id={id} value={inputType} onChange={(e) => update(setInputType)(e.target.value)}>
+                      <option value="all">All inputs</option>
+                      <option value="text">Text</option>
+                      <option value="image">Image</option>
+                    </Select>
+                  )}
+                </FilterField>
+                <FilterField label="From date" className="min-[1360px]:w-40">
+                  {(id) => (
+                    <TextInput id={id} type="date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} invalid={Boolean(dateError)} />
+                  )}
+                </FilterField>
+                <FilterField label="To date" className="min-[1360px]:w-40">
+                  {(id) => (
+                    <TextInput id={id} type="date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} invalid={Boolean(dateError)} />
+                  )}
+                </FilterField>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5 text-sm sm:px-5">
@@ -133,7 +139,7 @@ export default function CheckHistory() {
                 {dateError || (filtering ? `${filtered.length} of ${history.length} checks match` : `${history.length} checks`)}
               </p>
               {filtering && (
-                <button type="button" onClick={resetFilters} className="rounded-md px-2 py-1 text-sm font-medium text-navy-800 hover:bg-navy-50">
+                <button type="button" onClick={resetFilters} className="inline-flex h-9 items-center rounded-md px-2 text-sm font-medium text-navy-800 hover:bg-navy-50 pointer-coarse:h-11">
                   Clear filters
                 </button>
               )}

@@ -16,11 +16,14 @@ export function SettingsSection({ id, title, description, children, tone }) {
   );
 }
 
-export function SettingsRow({ title, description, children }) {
+export function SettingsRow({ title, description, htmlFor, children }) {
+  const Title = htmlFor ? 'label' : 'p';
   return (
     <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
       <div className="max-w-xl">
-        <p className="text-sm font-medium text-ink">{title}</p>
+        <Title htmlFor={htmlFor} className="block text-sm font-medium text-ink">
+          {title}
+        </Title>
         {description && <p className="mt-0.5 text-sm leading-relaxed text-subtle">{description}</p>}
       </div>
       <div className="shrink-0">{children}</div>

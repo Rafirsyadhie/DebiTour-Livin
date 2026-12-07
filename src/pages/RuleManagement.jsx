@@ -3,7 +3,7 @@ import { ListChecks, Plus, SearchX } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { useToast } from '../components/common/Toast.jsx';
 import { Button } from '../components/common/Button.jsx';
-import { SearchInput, Select } from '../components/common/Fields.jsx';
+import { FilterField, SearchInput, Select } from '../components/common/Fields.jsx';
 import { EmptyState, PageHeader } from '../components/common/ui.jsx';
 import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
 import { RuleTable } from '../components/rules/RuleTable.jsx';
@@ -64,10 +64,14 @@ export default function RuleManagement() {
       />
 
       <section className="rounded-xl border border-line bg-surface">
-        <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5 xl:flex-row xl:items-center">
-          <SearchInput value={query} onChange={setQuery} placeholder="Search by ID, name or description" label="Search rules" className="xl:max-w-sm xl:flex-1" />
+        <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5 xl:flex-row xl:items-end">
+          <FilterField label="Search rules" className="xl:max-w-sm xl:flex-1">
+            {(id) => <SearchInput id={id} value={query} onChange={setQuery} placeholder="ID, name or description" />}
+          </FilterField>
           <div className="grid grid-cols-2 gap-3 xl:flex">
-            <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category" className="xl:w-52">
+            <FilterField label="Category" className="xl:w-52">
+            {(id) => (
+            <Select id={id} value={category} onChange={(e) => setCategory(e.target.value)}>
               <option value="all">All categories</option>
               {usedCategories.map((c) => (
                 <option key={c} value={c}>
@@ -75,13 +79,19 @@ export default function RuleManagement() {
                 </option>
               ))}
             </Select>
-            <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status" className="xl:w-40">
-              <option value="all">All statuses</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </Select>
+            )}
+            </FilterField>
+            <FilterField label="Status" className="xl:w-40">
+              {(id) => (
+                <Select id={id} value={status} onChange={(e) => setStatus(e.target.value)}>
+                  <option value="all">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </Select>
+              )}
+            </FilterField>
           </div>
-          <p className="num text-sm text-subtle xl:ml-auto" aria-live="polite">
+          <p className="num text-sm text-subtle xl:ml-auto xl:pb-3" aria-live="polite">
             {filtering ? `${filtered.length} of ${rules.length} rules` : `${rules.length} rules · ${activeCount} active`}
           </p>
         </div>

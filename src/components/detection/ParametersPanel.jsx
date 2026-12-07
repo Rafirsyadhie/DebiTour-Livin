@@ -1,11 +1,14 @@
 import { Toggle } from '../common/Fields.jsx';
 import { DEFAULT_PARAMETERS } from '../../data/defaultDetectionSettings.js';
 
-function Row({ title, description, children }) {
+function Row({ title, description, htmlFor, children }) {
+  const Title = htmlFor ? 'label' : 'p';
   return (
     <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
       <div className="max-w-xl">
-        <p className="text-sm font-medium text-ink">{title}</p>
+        <Title htmlFor={htmlFor} className="block text-sm font-medium text-ink">
+          {title}
+        </Title>
         <p className="mt-0.5 text-sm leading-relaxed text-subtle">{description}</p>
       </div>
       <div className="shrink-0">{children}</div>
@@ -49,6 +52,7 @@ export function ParametersPanel({ parameters, onChange }) {
         </Row>
         <Row
           title="Foreign language dominance"
+          htmlFor="param-foreign"
           description="Share of English function words (the, and, for) at which content counts as fully foreign, which is an Issue."
         >
           <Range
@@ -68,11 +72,12 @@ export function ParametersPanel({ parameters, onChange }) {
         </Row>
         <Row
           title="Disclaimer typo tolerance"
+          htmlFor="param-typo"
           description="Minimum word similarity for a misspelled word in a mandatory statement to count as a typo (Warning) instead of a missing word (Issue)."
         >
           <Range id="param-typo" label="Disclaimer typo tolerance" value={p.disclaimerTolerance} min={70} max={95} onChange={(v) => onChange({ disclaimerTolerance: v })} />
         </Row>
-        <Row title="Minimum OCR confidence" description="Below this confidence the checker warns that extracted text may be inaccurate and should be reviewed.">
+        <Row title="Minimum OCR confidence" htmlFor="param-ocr" description="Below this confidence the checker warns that extracted text may be inaccurate and should be reviewed.">
           <Range id="param-ocr" label="Minimum OCR confidence" value={p.ocrMinConfidence} min={30} max={90} onChange={(v) => onChange({ ocrMinConfidence: v })} />
         </Row>
       </div>
