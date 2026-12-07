@@ -128,3 +128,44 @@ export function Toggle({ checked, onChange, label, showLabel = false, disabled =
     </button>
   );
 }
+
+export function Checkbox({ checked, onChange, label, hint, disabled }) {
+  return (
+    <label className={`flex min-h-11 items-start gap-3 rounded-lg py-2 ${disabled ? 'opacity-60' : ''}`}>
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-0.5 size-[18px] shrink-0 rounded border-line-strong accent-navy-800"
+      />
+      <span className="text-sm leading-snug text-ink">
+        {label}
+        {hint && <span className="mt-0.5 block text-xs text-subtle">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+/** Segmented single choice built on native radio inputs (keyboard arrows work natively). */
+export function Segmented({ name, value, onChange, options, label }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap rounded-lg border border-line-strong bg-surface p-1">
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <label
+            key={o.value}
+            className={`relative flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy-600 ${
+              active ? (o.activeClass || 'bg-navy-800 text-white') : 'text-ink-2 hover:bg-navy-50'
+            }`}
+          >
+            <input type="radio" name={name} value={o.value} checked={active} onChange={() => onChange(o.value)} className="sr-only" />
+            {o.icon && <o.icon className="size-4" aria-hidden="true" />}
+            {o.label}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
