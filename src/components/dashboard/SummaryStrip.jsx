@@ -3,37 +3,37 @@ import { STATUS_META } from '../common/status.js';
 
 function Count({ icon: Icon, label, value, iconClass }) {
   return (
-    <div className="flex min-w-0 flex-col justify-between gap-3 px-5 py-4">
-      <span className="flex items-center gap-2 text-sm font-medium text-subtle">
-        <Icon className={`size-4 shrink-0 ${iconClass}`} aria-hidden="true" />
+    <div className="flex min-w-0 flex-col justify-center gap-1.5 px-4 py-3">
+      <span className="flex items-center gap-1.5 text-xs font-medium text-subtle">
+        <Icon className={`size-3.5 shrink-0 ${iconClass}`} aria-hidden="true" />
         {label}
       </span>
-      <span className="num text-[28px] font-semibold leading-none tracking-tight text-ink">{value}</span>
+      <span className="num text-xl font-semibold leading-none tracking-tight text-ink">{value}</span>
     </div>
   );
 }
 
 /**
- * One panel instead of five floating cards: the compliance rate is the focal
- * figure, the four counts sit beside it as supporting numbers.
+ * One compact panel: the compliance rate is the focal figure, the four counts
+ * sit beside it as supporting numbers.
  */
 export function SummaryStrip({ totals }) {
   const rate = totals.complianceRate;
   return (
-    <section aria-label="Summary" className="grid overflow-hidden rounded-xl border border-line bg-surface lg:grid-cols-[minmax(0,1.35fr)_minmax(0,3fr)]">
-      <div className="flex flex-col justify-between gap-4 border-b border-line bg-navy-800 px-6 py-5 text-white lg:border-b-0">
-        <span className="text-sm font-medium text-white/80">Compliance rate</span>
-        <div>
-          <span className="num text-5xl font-semibold leading-none tracking-tight">{rate === null ? '–' : `${rate}%`}</span>
-          <p className="mt-2 text-sm leading-snug text-white/80">
-            {totals.total
-              ? `${totals.pass} of ${totals.total} checks passed every applicable rule.`
-              : 'No checks saved yet.'}
-          </p>
+    <section aria-label="Summary" className="grid overflow-hidden rounded-xl border border-line bg-surface lg:grid-cols-[minmax(0,1.2fr)_minmax(0,3fr)]">
+      <div className="flex flex-col justify-center gap-2.5 bg-navy-800 px-5 py-3 text-white">
+        <div className="flex items-center gap-3">
+          <span className="num text-[28px] font-semibold leading-none tracking-tight">{rate === null ? '–' : `${rate}%`}</span>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-white/80">Compliance rate</p>
+            <p className="truncate text-xs text-white/80">
+              {totals.total ? `${totals.pass} of ${totals.total} checks passed` : 'No checks saved yet.'}
+            </p>
+          </div>
         </div>
         {/* Thin segmented bar: the same split as the counts, with no text of its own. */}
         {totals.total > 0 && (
-          <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+          <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
             {['pass', 'warning', 'issue'].map((k) => {
               const value = totals[k];
               if (!value) return null;
