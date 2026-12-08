@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, FileQuestion, Info, Trash2 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
