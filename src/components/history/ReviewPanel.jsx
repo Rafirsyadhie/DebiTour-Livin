@@ -38,7 +38,7 @@ export function ReviewPanel({ entry, author, onSave }) {
   const [status, setStatus] = useState(review.status);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
-  const dirty = status !== review.status || note.trim();
+  const canSave = Boolean(note.trim());
 
   const submit = (e) => {
     e.preventDefault();
@@ -74,7 +74,7 @@ export function ReviewPanel({ entry, author, onSave }) {
         <Field
           label="Note"
           className="mt-4"
-          hint={`What you checked, what has to change, or the follow-up. Required for "Needs revision" and "Rejected". Up to ${MAX_NOTE_LENGTH.toLocaleString('en-US')} characters.`}
+          hint={`Required. What you checked, what has to change, or the follow-up. Up to ${MAX_NOTE_LENGTH.toLocaleString('en-US')} characters.`}
           error={error}
         >
           {(p) => (
@@ -91,12 +91,9 @@ export function ReviewPanel({ entry, author, onSave }) {
             />
           )}
         </Field>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button type="submit" variant="primary" icon={Save} disabled={!dirty}>
-            Save review
-          </Button>
-          <span className="text-xs text-subtle">Saved as {author}.</span>
-        </div>
+        <Button type="submit" variant="primary" icon={Save} disabled={!canSave} className="mt-4">
+          Save review
+        </Button>
       </form>
 
       <div className="min-w-0 lg:border-l lg:border-line lg:pl-6">

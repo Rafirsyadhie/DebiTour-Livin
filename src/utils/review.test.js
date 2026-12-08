@@ -18,16 +18,16 @@ test('an update changes the status, logs who and why, and leaves the engine resu
   assert.deepEqual({ ...next.review.log[0], id: undefined }, {
     id: undefined, at: '2026-12-08T03:00:00.000Z', author: 'Rafi', from: 'pending', to: 'needs-revision', note: 'Tambahkan disclaimer OJK.',
   });
-  const later = applyReviewUpdate(next, { status: REVIEW_STATUS.APPROVED, note: '', author: '' });
+  const later = applyReviewUpdate(next, { status: REVIEW_STATUS.APPROVED, note: 'OK', author: '' });
   assert.equal(later.review.log.length, 2, 'earlier notes are kept');
   assert.equal(later.review.log[1].author, 'Reviewer');
 });
 
-test('updates need a change or a note, and a send-back needs a reason', () => {
-  assert.match(validateReviewUpdate(entry, { status: REVIEW_STATUS.PENDING, note: '  ' }), /Change the status or write a note/);
+test('every update needs a note', () => {
+  assert.match(validateReviewUpdate(entry, { status: REVIEW_STATUS.PENDING, note: '  ' }), /Write a note/);
+  assert.match(validateReviewUpdate(entry, { status: REVIEW_STATUS.APPROVED }), /Write a note/);
   assert.equal(validateReviewUpdate(entry, { status: REVIEW_STATUS.PENDING, note: 'Sudah dicek manual, visual OK.' }), '');
-  assert.equal(validateReviewUpdate(entry, { status: REVIEW_STATUS.APPROVED }), '');
-  assert.match(validateReviewUpdate(entry, { status: REVIEW_STATUS.REJECTED }), /Explain what has to change/);
+  assert.equal(validateReviewUpdate(entry, { status: REVIEW_STATUS.REJECTED, note: 'Klaim tidak didukung data.' }), '');
   assert.match(validateReviewUpdate(entry, { status: 'done' }), /Choose a review status/);
   assert.match(validateReviewUpdate(entry, { status: REVIEW_STATUS.APPROVED, note: 'x'.repeat(1001) }), /1,000 characters/);
 });
