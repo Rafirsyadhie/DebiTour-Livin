@@ -24,6 +24,7 @@ export const DEFAULT_APP_SETTINGS = {
   storeFullText: true,
   historyLimit: 100,
   notificationsSeenAt: null,
+  seedVersion: 2,
 };
 
 const pad = (v, n = 2) => String(v).padStart(n, '0');

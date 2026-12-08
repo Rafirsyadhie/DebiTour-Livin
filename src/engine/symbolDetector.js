@@ -4,7 +4,7 @@ import { makeFinding } from './findings.js';
 const LETTER = /[\p{L}]/u;
 const WORD = /[\p{L}\p{N}]/u;
 
-function runsOf(text, symbol) {
+export function runsOf(text, symbol) {
   const chars = [...symbol];
   const sameChar = chars.length > 1 && chars.every((c) => c === chars[0]);
   // "!!" means "two or more !" so "!!!" is one occurrence, not two overlapping ones.
@@ -33,7 +33,7 @@ function wordAround(text, start, end) {
  *  - marker:      attached to the end of a word or number ("50%*", "Gratis*")
  *  - standalone:  floating between spaces with no clear meaning
  */
-function classify(text, occ) {
+export function classify(text, occ) {
   const prev = occ.start > 0 ? text[occ.start - 1] : '';
   const next = occ.end < text.length ? text[occ.end] : '';
   if (LETTER.test(prev) && LETTER.test(next)) return 'censor';

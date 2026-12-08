@@ -3,16 +3,9 @@ import { useLocalStorage } from '../hooks/useLocalStorage.js';
 import { defaultRules } from '../data/defaultRules.js';
 import { defaultDetectionSettings } from '../data/defaultDetectionSettings.js';
 import { DEFAULT_APP_SETTINGS, KEYS, buildSampleHistory, clearAllLocalData } from '../utils/storage.js';
+import { SEED_VERSION, migrateDetection, migrateRules, nextRuleId } from '../data/seedMigrations.js';
 
 const AppDataContext = createContext(null);
-
-function nextRuleId(rules) {
-  const max = rules.reduce((m, r) => {
-    const n = Number(String(r.id).match(/(\d+)$/)?.[1] || 0);
-    return Math.max(m, n);
-  }, 0);
-  return `RULE-${String(max + 1).padStart(3, '0')}`;
-}
 
 const newId = (prefix) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
@@ -22,6 +15,14 @@ export function AppDataProvider({ children }) {
   const [history, setHistory, historyError] = useLocalStorage(KEYS.history, buildSampleHistory);
   const [storedApp, setApp] = useLocalStorage(KEYS.app, DEFAULT_APP_SETTINGS);
   const app = useMemo(() => ({ ...DEFAULT_APP_SETTINGS, ...storedApp }), [storedApp]);
+
+  // Data saved by an older release gets the rules and dictionary entries added since, once.
+  useEffect(() => {
+    if ((storedApp.seedVersion ?? 1) >= SEED_VERSION) return;
+    setRules((r) => migrateRules(r));
+    setDetection((d) => migrateDetection(d));
+    setApp((a) => ({ ...a, seedVersion: SEED_VERSION }));
+  }, [storedApp.seedVersion, setRules, setDetection, setApp]);
 
   // When the browser storage is full, drop the oldest history entries first.
   useEffect(() => {
@@ -92,9 +93,10 @@ export function AppDataProvider({ children }) {
 
   const importConfiguration = useCallback(
     ({ rules: r, detection: d, app: a }) => {
-      setRules(r);
-      setDetection(d);
-      if (a) setApp((prev) => ({ ...DEFAULT_APP_SETTINGS, ...prev, ...a }));
+      const outdated = (a?.seedVersion ?? 1) < SEED_VERSION;
+      setRules(outdated ? migrateRules(r) : r);
+      setDetection(outdated ? migrateDetection(d) : d);
+      if (a) setApp((prev) => ({ ...DEFAULT_APP_SETTINGS, ...prev, ...a, seedVersion: SEED_VERSION }));
     },
     [setRules, setDetection, setApp],
   );

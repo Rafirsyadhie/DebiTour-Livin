@@ -61,7 +61,7 @@ test('configuration export round-trips through validation; bad files are rejecte
   assert.equal('notificationsSeenAt' in exported.app, false);
   const ok = validateConfiguration(JSON.parse(JSON.stringify(exported)));
   assert.equal(ok.ok, true);
-  assert.equal(ok.data.rules.length, 8);
+  assert.equal(ok.data.rules.length, defaultRules().length);
 
   const bad = validateConfiguration({ schema: 'other', rules: [{ id: 'R' }], detection: { forbiddenWords: [] } });
   assert.equal(bad.ok, false);

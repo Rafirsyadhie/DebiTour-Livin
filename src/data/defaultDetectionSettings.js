@@ -68,23 +68,33 @@ const FORBIDDEN_PHRASES = [
   phrase('gratis selamanya', 'Menyesatkan', 'ISSUE', 'Biaya produk dapat berubah sesuai ketentuan.', 'Sebutkan periode bebas biaya secara jelas.'),
   phrase('tanpa biaya apapun', 'Menyesatkan', 'WARNING', 'Berpotensi menutupi biaya lain yang berlaku.', 'Rinci biaya yang dibebaskan dan biaya yang tetap berlaku.'),
   phrase('tanpa syarat', 'Menyesatkan', 'WARNING', 'Produk perbankan hampir selalu memiliki syarat.', 'Sebutkan syarat utama atau rujuk ke S&K.'),
-  phrase('terbaik di Indonesia', 'Superlatif Tanpa Dasar', 'WARNING', 'Klaim superlatif wajib didukung sumber data yang sah.', 'Sertakan sumber penghargaan/survei atau hapus klaim.'),
-  phrase('nomor 1', 'Superlatif Tanpa Dasar', 'WARNING', 'Klaim peringkat wajib didukung sumber data.', 'Sertakan sumber dan periode data peringkat.'),
-  phrase('paling menguntungkan', 'Superlatif Tanpa Dasar', 'WARNING', 'Perbandingan tanpa dasar data.', 'Gunakan angka yang dapat diverifikasi.'),
-  phrase('bunga tertinggi', 'Superlatif Tanpa Dasar', 'WARNING', 'Klaim perbandingan suku bunga wajib bersumber.', 'Sebutkan besaran bunga dan periode berlakunya.'),
-  phrase('termurah', 'Superlatif Tanpa Dasar', 'WARNING', 'Klaim harga terendah wajib bersumber.', 'Sebutkan harga/biaya secara spesifik.'),
-  phrase('satu-satunya', 'Superlatif Tanpa Dasar', 'WARNING', 'Klaim eksklusivitas wajib dapat dibuktikan.', 'Pastikan klaim benar dan bersumber, atau hapus.'),
+  phrase('terbaik di Indonesia', 'Superlatif Tanpa Dasar', 'WARNING', 'Klaim superlatif wajib didukung sumber data yang sah.', 'Sertakan sumber penghargaan/survei atau hapus klaim.', false),
+  phrase('nomor 1', 'Superlatif Tanpa Dasar', 'WARNING', 'Klaim peringkat wajib didukung sumber data.', 'Sertakan sumber dan periode data peringkat.', false),
+  phrase('paling menguntungkan', 'Superlatif Tanpa Dasar', 'WARNING', 'Perbandingan tanpa dasar data.', 'Gunakan angka yang dapat diverifikasi.', false),
+  phrase('bunga tertinggi', 'Superlatif Tanpa Dasar', 'WARNING', 'Klaim perbandingan suku bunga wajib bersumber.', 'Sebutkan besaran bunga dan periode berlakunya.', false),
+  phrase('termurah', 'Superlatif Tanpa Dasar', 'WARNING', 'Klaim harga terendah wajib bersumber.', 'Sebutkan harga/biaya secara spesifik.', false),
+  phrase('satu-satunya', 'Superlatif Tanpa Dasar', 'WARNING', 'Klaim eksklusivitas wajib dapat dibuktikan.', 'Pastikan klaim benar dan bersumber, atau hapus.', false),
   phrase('bank lain payah', 'Merendahkan Pihak Lain', 'ISSUE', 'Merendahkan pihak lain.', 'Fokus pada keunggulan produk sendiri.'),
   phrase('jangan pakai bank lain', 'Merendahkan Pihak Lain', 'WARNING', 'Ajakan yang menjatuhkan pihak lain.', 'Fokus pada keunggulan produk sendiri.'),
   phrase('lebih baik dari bank lain', 'Merendahkan Pihak Lain', 'WARNING', 'Perbandingan dengan pihak lain wajib berdasarkan data objektif.', 'Hapus perbandingan atau sertakan data pembanding yang sah.'),
+  phrase('pasti aman', 'Klaim Absolut', 'ISSUE', 'Kata bermakna berlebihan: keamanan tidak dapat dijamin mutlak.', 'Jelaskan fitur keamanan yang tersedia secara faktual.'),
+  phrase('dijamin aman', 'Klaim Absolut', 'ISSUE', 'Kata bermakna berlebihan: keamanan tidak dapat dijamin mutlak.', 'Jelaskan fitur keamanan yang tersedia secara faktual.'),
+  phrase('tidak mengandung risiko', 'Klaim Absolut', 'ISSUE', 'Setiap produk keuangan memiliki risiko.', 'Sebutkan risiko utama produk secara singkat.'),
+  phrase('tidak ada risiko', 'Klaim Absolut', 'ISSUE', 'Setiap produk keuangan memiliki risiko.', 'Sebutkan risiko utama produk secara singkat.'),
+  phrase('aman', 'Klaim Absolut', 'WARNING', 'Kata bermakna berlebihan bila tidak dijelaskan dasar keamanannya.', 'Jelaskan fitur keamanannya secara faktual, mis. "dilindungi verifikasi OTP".'),
 ];
+
+/** Phrases added after the first release; existing data gets them through seed migration. */
+export const PHRASES_ADDED_V2 = ['pasti aman', 'dijamin aman', 'tidak mengandung risiko', 'tidak ada risiko', 'aman'];
+/** Superlative phrases now covered by the Superlative Claims rule. */
+export const PHRASES_RETIRED_V2 = ['terbaik di Indonesia', 'nomor 1', 'paling menguntungkan', 'bunga tertinggi', 'termurah', 'satu-satunya'];
 
 const symbol = (s, name, severity, footnoteAware, description, active = true) => ({
   id: id('fs'), symbol: s, name, severity, footnoteAware, description, active,
 });
 
 const FORBIDDEN_SYMBOLS = [
-  symbol('*', 'Asterisk', 'WARNING', true, 'Penanda catatan kaki wajib memiliki keterangan yang terbaca jelas.'),
+  symbol('*', 'Asterisk', 'WARNING', true, 'Nonaktif: tanda asterisk sudah diperiksa oleh rule Asterisk Usage.', false),
   symbol('^', 'Caret', 'WARNING', true, 'Sering dipakai sebagai penanda catatan kaki; wajib memiliki keterangan.'),
   symbol('~', 'Tilde', 'WARNING', false, 'Bermakna "kurang lebih" dan membuat angka ambigu. Tulis "sekitar" atau angka pasti.'),
   symbol('!!', 'Tanda seru berulang', 'WARNING', false, 'Terkesan berlebihan dan mendesak nasabah.'),

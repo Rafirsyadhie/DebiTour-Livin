@@ -48,9 +48,39 @@ test('disclaimer tolerates case and spacing, flags typos as WARNING and missing 
 
 test('asterisk with a matching footnote is accepted, without one it is a WARNING', () => {
   const explained = run(`Cashback 10%* maks. Rp50.000.\n*Syarat dan ketentuan berlaku. ${DISCLAIMER}`);
-  assert.equal(rule(explained, 'RULE-001').findings.filter((f) => f.type === 'UNEXPLAINED_FOOTNOTE').length, 0);
+  assert.equal(rule(explained, 'RULE-009').findings.filter((f) => f.type === 'UNEXPLAINED_FOOTNOTE').length, 0);
   const bare = run(`Cashback 10%* maks. Rp50.000. Syarat dan ketentuan berlaku. ${DISCLAIMER}`);
-  assert.equal(rule(bare, 'RULE-001').findings[0].type, 'UNEXPLAINED_FOOTNOTE');
+  assert.equal(rule(bare, 'RULE-009').findings[0].type, 'UNEXPLAINED_FOOTNOTE');
+  // The asterisk is checked by the Asterisk Usage rule only, not twice.
+  assert.equal(rule(bare, 'RULE-001').findings.filter((f) => f.type === 'UNEXPLAINED_FOOTNOTE').length, 0);
+});
+
+test('asterisk rule: N/A without asterisk, needs a reference (4a), flags hidden limits (4b)', () => {
+  assert.equal(rule(run(`Buka rekening sekarang. ${DISCLAIMER}`), 'RULE-009').status, 'NOT_APPLICABLE');
+  const good = run(`Cashback 10%* maks. Rp50.000.\n*Info lengkap di bankmandiri.co.id\n${DISCLAIMER}`);
+  assert.equal(rule(good, 'RULE-009').status, 'PASS');
+  const noRef = run(`Cashback 10%* maks. Rp50.000.\n*Syarat dan ketentuan berlaku.\n${DISCLAIMER}`);
+  assert.equal(rule(noRef, 'RULE-009').findings[0].type, 'FOOTNOTE_NO_REFERENCE');
+  const hidden = run(`Gratis biaya admin*\n*Hanya untuk saldo minimal Rp10 juta. Info di bankmandiri.co.id\n${DISCLAIMER}`);
+  assert.deepEqual(rule(hidden, 'RULE-009').findings.map((f) => f.type), ['FOOTNOTE_HIDES_TERMS']);
+});
+
+test('superlative rule: flags paling/ter-/nomor satu/top without a source, ignores top up and addresses', () => {
+  const r = rule(run(`Tabungan paling untung, bunga tertinggi, nomor satu di Indonesia! ${DISCLAIMER}`), 'RULE-010');
+  assert.equal(r.status, 'WARNING');
+  assert.equal(r.findings[0].occurrences.length, 3);
+  const clean = rule(run(`Top up saldo dan terima transfer di Jl. Sudirman No. 1, tersedia setiap hari. ${DISCLAIMER}`), 'RULE-010');
+  assert.equal(clean.status, 'PASS');
+  const sourced = rule(run(`Bank terbaik 2026. Sumber: Survei Kepuasan Nasabah 2026. ${DISCLAIMER}`), 'RULE-010');
+  assert.equal(sourced.status, 'PASS');
+  assert.equal(sourced.notes.length, 1);
+});
+
+test('exaggerated wording (5b): "pasti aman" is an ISSUE, plain "aman" a WARNING', () => {
+  const r = rule(run(`Investasi ini pasti aman dan tidak mengandung risiko. ${DISCLAIMER}`), 'RULE-004');
+  assert.equal(r.status, 'ISSUE');
+  assert.deepEqual(r.findings.map((f) => f.matchedText.toLowerCase()).sort(), ['pasti aman', 'tidak mengandung risiko']);
+  assert.equal(rule(run(`Transaksi aman dari rumah. ${DISCLAIMER}`), 'RULE-004').status, 'WARNING');
 });
 
 test('negated claims and warnings are not flagged', () => {

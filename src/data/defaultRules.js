@@ -3,6 +3,7 @@
 // engine refers to a specific rule ID.
 
 const SEED_DATE = '2026-12-01T09:00:00.000Z';
+const SEED_DATE_V2 = '2026-12-08T09:00:00.000Z';
 
 export const DEFAULT_RULE_CATEGORIES = [
   'Bahasa & Komunikasi',
@@ -65,7 +66,7 @@ export const DEFAULT_RULES = [
     name: 'Forbidden Claims & Statements',
     category: 'Klaim & Pernyataan',
     description:
-      'Tidak menggunakan klaim absolut, pernyataan menyesatkan, superlatif tanpa dasar, atau pernyataan yang merendahkan pihak lain. Memakai daftar Forbidden Phrases di Detection Settings.',
+      'Tidak menggunakan klaim absolut atau kata bermakna berlebihan (mis. aman, pasti aman, tidak mengandung risiko, bebas risiko, dijamin untung), pernyataan menyesatkan, atau pernyataan yang merendahkan pihak lain. Memakai daftar Forbidden Phrases di Detection Settings.',
     detectionType: 'FORBIDDEN_KEYWORD',
     condition: { keywords: [], dictionaries: ['forbiddenPhrases'], ignoreNegated: true },
     appliesTo: [],
@@ -145,6 +146,37 @@ export const DEFAULT_RULES = [
     active: true,
     builtIn: true,
     updatedAt: SEED_DATE,
+  },
+  {
+    id: 'RULE-009',
+    name: 'Asterisk Usage',
+    category: 'Transparansi Informasi',
+    description:
+      'Tanda asterisk (*) hanya dipakai untuk memberi informasi lebih lanjut disertai rujukan spesifik tempat konsumen dapat melihat informasi tersebut; tidak dipakai untuk menyembunyikan atau mengesankan kualitas, kinerja, harga sebenarnya, ketidaktersediaan hadiah, dan/atau S&K promo; serta mudah dibaca.',
+    detectionType: 'CUSTOM_VALIDATION',
+    condition: { validator: 'asteriskUsage' },
+    appliesTo: [],
+    severity: 'WARNING',
+    suggestion:
+      'Beri setiap asterisk keterangan yang diawali simbol yang sama beserta rujukan spesifik (situs web, aplikasi, atau call center), dan tulis batasan utama klaim langsung di kalimat klaimnya.',
+    active: true,
+    builtIn: true,
+    updatedAt: SEED_DATE_V2,
+  },
+  {
+    id: 'RULE-010',
+    name: 'Superlative Claims',
+    category: 'Klaim & Pernyataan',
+    description:
+      'Kata superlatif (mis. paling, nomor satu, satu-satunya, top, ter-) hanya boleh dipakai bila disertai sumber data yang sah.',
+    detectionType: 'CUSTOM_VALIDATION',
+    condition: { validator: 'superlativeClaims' },
+    appliesTo: [],
+    severity: 'WARNING',
+    suggestion: 'Sertakan sumber data atau penghargaan beserta periodenya, atau ganti dengan pernyataan faktual yang dapat dibuktikan.',
+    active: true,
+    builtIn: true,
+    updatedAt: SEED_DATE_V2,
   },
 ];
 

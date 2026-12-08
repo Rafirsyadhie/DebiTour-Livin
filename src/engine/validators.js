@@ -3,6 +3,8 @@ import { detectForbiddenWords } from './keywordDetector.js';
 import { detectForbiddenPhrases } from './phraseDetector.js';
 import { detectSymbols } from './symbolDetector.js';
 import { detectAbbreviations, detectForeignLanguage } from './languageDetector.js';
+import { asteriskUsage } from './asteriskDetector.js';
+import { superlativeClaims } from './superlativeDetector.js';
 
 /**
  * Runs the dictionaries a rule subscribes to (condition.dictionaries).
@@ -132,6 +134,18 @@ export const CUSTOM_VALIDATORS = {
     description: 'Persentase bunga wajib disertai periode; persentase promo wajib disertai batas maksimum.',
     usesDictionaries: false,
     run: rateTransparency,
+  },
+  asteriskUsage: {
+    label: 'Penggunaan tanda asterisk',
+    description: 'Asterisk wajib punya keterangan dengan rujukan spesifik, tidak menyembunyikan batasan klaim, dan mudah dibaca.',
+    usesDictionaries: false,
+    run: asteriskUsage,
+  },
+  superlativeClaims: {
+    label: 'Kata superlatif',
+    description: 'Kata superlatif (paling, nomor satu, satu-satunya, top, ter-) wajib disertai sumber data.',
+    usesDictionaries: false,
+    run: superlativeClaims,
   },
 };
 
