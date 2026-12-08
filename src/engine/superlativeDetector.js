@@ -2,7 +2,8 @@ import { overlapsAny } from '../utils/textUtils.js';
 import { makeFinding } from './findings.js';
 import { isNegated } from './contextDetector.js';
 
-// Marketing checklist item 5: superlatives (paling, nomor satu, satu-satunya, top, ter-).
+// Marketing checklist item 5: superlatives (paling, nomor satu, satu-satunya, top, ter-)
+// are not allowed at all, with or without a source.
 
 // Only "ter-" words that rank quality or price; "terima", "tersedia" or
 // "terdaftar" share the prefix but are not superlatives.
@@ -23,9 +24,6 @@ const PATTERNS = [
 
 // "Jl. Sudirman No. 1" is an address, not a ranking.
 const ADDRESS_BEFORE = /(?<![\p{L}])(?:jl|jln|jalan|gedung|gd|blok|kav|lantai|lt|rt|rw)\.?[^\n]{0,30}$/iu;
-
-const EVIDENCE =
-  /sumber\s*:|sumber data|berdasarkan\s+(?:survei|survey|data|riset|penelitian|laporan|hasil)|(?<![\p{L}])survei|(?<![\p{L}])survey|penghargaan|award|menurut\s+(?:data|survei|lembaga|laporan)/iu;
 
 function findSuperlatives(text, ctx) {
   const hits = [];
@@ -53,22 +51,17 @@ export function superlativeClaims(ctx, rule) {
 
   const words = [...new Set(hits.map((h) => h.text.toLowerCase()))];
   const listed = `${words.slice(0, 5).map((w) => `"${w}"`).join(', ')}${words.length > 5 ? ', …' : ''}`;
-  const evidence = text.match(EVIDENCE);
-  if (evidence) {
-    notes.push(`Ditemukan kata superlatif (${listed}) dan konten memuat rujukan sumber ("${evidence[0]}"). Pastikan sumber tersebut sah dan benar-benar mendukung klaimnya.`);
-    return { findings: [], notes, passSummary: 'Kata superlatif disertai rujukan sumber data.' };
-  }
   return {
     notes,
     findings: [
       makeFinding({
         type: 'SUPERLATIVE_CLAIM',
-        severity: rule.severity || 'WARNING',
-        title: `Kata superlatif tanpa sumber: ${listed}`,
+        severity: rule.severity || 'ISSUE',
+        title: `Kata superlatif: ${listed}`,
         matchedText: hits[0].text,
         reason:
-          'Iklan menggunakan kata superlatif (mis. paling, nomor satu, satu-satunya, top, ter-) tanpa menyebutkan sumber data yang mendukung. Klaim superlatif wajib dapat dibuktikan.',
-        suggestion: 'Sertakan sumber data atau penghargaan beserta periodenya (mis. "Sumber: Survei X, 2026"), atau ganti dengan pernyataan faktual.',
+          'Iklan tidak boleh menggunakan kata superlatif (mis. paling, nomor satu, satu-satunya, top, ter-), termasuk bila disertai sumber data.',
+        suggestion: 'Hapus kata superlatif dan ganti dengan pernyataan faktual, mis. "bunga 3% p.a." alih-alih "bunga tertinggi".',
         occurrences: hits,
       }),
     ],

@@ -65,15 +65,14 @@ test('asterisk rule: N/A without asterisk, needs a reference (4a), flags hidden 
   assert.deepEqual(rule(hidden, 'RULE-009').findings.map((f) => f.type), ['FOOTNOTE_HIDES_TERMS']);
 });
 
-test('superlative rule: flags paling/ter-/nomor satu/top without a source, ignores top up and addresses', () => {
+test('superlative rule: paling/ter-/nomor satu/top are an ISSUE even with a source; top up and addresses pass', () => {
   const r = rule(run(`Tabungan paling untung, bunga tertinggi, nomor satu di Indonesia! ${DISCLAIMER}`), 'RULE-010');
-  assert.equal(r.status, 'WARNING');
+  assert.equal(r.status, 'ISSUE');
   assert.equal(r.findings[0].occurrences.length, 3);
   const clean = rule(run(`Top up saldo dan terima transfer di Jl. Sudirman No. 1, tersedia setiap hari. ${DISCLAIMER}`), 'RULE-010');
   assert.equal(clean.status, 'PASS');
   const sourced = rule(run(`Bank terbaik 2026. Sumber: Survei Kepuasan Nasabah 2026. ${DISCLAIMER}`), 'RULE-010');
-  assert.equal(sourced.status, 'PASS');
-  assert.equal(sourced.notes.length, 1);
+  assert.equal(sourced.status, 'ISSUE');
 });
 
 test('exaggerated wording (5b): "pasti aman" is an ISSUE, plain "aman" a WARNING', () => {

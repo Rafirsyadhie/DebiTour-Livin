@@ -14,6 +14,16 @@ test('v1 rules gain the new rules once, with a fresh id when the seed id is take
   assert.equal(migrateRules(migrated).length, 11);
 });
 
+test('an unedited v2 superlative rule becomes an ISSUE; an edited one is left alone', () => {
+  const seed = defaultRules().find((r) => r.id === 'RULE-010');
+  const v2 = { ...seed, severity: 'WARNING', active: false, updatedAt: '2026-12-08T09:00:00.000Z' };
+  const migrated = migrateRules([...v1Rules(), defaultRules().find((r) => r.id === 'RULE-009'), v2]).find((r) => r.id === 'RULE-010');
+  assert.equal(migrated.severity, 'ISSUE');
+  assert.equal(migrated.active, false);
+  const edited = { ...v2, updatedAt: '2026-12-08T10:30:00.000Z' };
+  assert.equal(migrateRules([...v1Rules(), edited]).find((r) => r.id === 'RULE-010').severity, 'WARNING');
+});
+
 test('v1 dictionaries: superlative phrases and "*" retired, 5b phrases added without duplicates', () => {
   const v1 = defaultDetectionSettings();
   v1.forbiddenPhrases = v1.forbiddenPhrases

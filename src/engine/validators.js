@@ -143,7 +143,7 @@ export const CUSTOM_VALIDATORS = {
   },
   superlativeClaims: {
     label: 'Kata superlatif',
-    description: 'Kata superlatif (paling, nomor satu, satu-satunya, top, ter-) wajib disertai sumber data.',
+    description: 'Kata superlatif (paling, nomor satu, satu-satunya, top, ter-) tidak boleh dipakai.',
     usesDictionaries: false,
     run: superlativeClaims,
   },

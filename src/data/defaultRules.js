@@ -4,6 +4,7 @@
 
 const SEED_DATE = '2026-12-01T09:00:00.000Z';
 const SEED_DATE_V2 = '2026-12-08T09:00:00.000Z';
+const SEED_DATE_V3 = '2026-12-08T12:00:00.000Z';
 
 export const DEFAULT_RULE_CATEGORIES = [
   'Bahasa & Komunikasi',
@@ -167,16 +168,15 @@ export const DEFAULT_RULES = [
     id: 'RULE-010',
     name: 'Superlative Claims',
     category: 'Klaim & Pernyataan',
-    description:
-      'Kata superlatif (mis. paling, nomor satu, satu-satunya, top, ter-) hanya boleh dipakai bila disertai sumber data yang sah.',
+    description: 'Iklan tidak menggunakan kata superlatif (mis. paling, nomor satu, satu-satunya, top, ter-).',
     detectionType: 'CUSTOM_VALIDATION',
     condition: { validator: 'superlativeClaims' },
     appliesTo: [],
-    severity: 'WARNING',
-    suggestion: 'Sertakan sumber data atau penghargaan beserta periodenya, atau ganti dengan pernyataan faktual yang dapat dibuktikan.',
+    severity: 'ISSUE',
+    suggestion: 'Hapus kata superlatif dan ganti dengan pernyataan faktual yang dapat dibuktikan.',
     active: true,
     builtIn: true,
-    updatedAt: SEED_DATE_V2,
+    updatedAt: SEED_DATE_V3,
   },
 ];
 
