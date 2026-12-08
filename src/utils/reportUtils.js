@@ -165,7 +165,7 @@ export async function downloadPdfReport(entry, text = entry.text) {
   doc.text('Marketing Compliance Check Report', M, 32);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
-  doc.text('Marketing Compliance Checker - Internal Tool', M, 48);
+  doc.text('Marketing Compliance Checker', M, 48);
   y = 92;
 
   // Meta + overall status
