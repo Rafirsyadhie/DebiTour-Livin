@@ -3,6 +3,7 @@
 // so images are processed locally and never uploaded anywhere.
 
 import { preprocessImage } from './imagePreprocess.js';
+import { fixCommonMisreads, textFromBlocks } from './ocrText.js';
 
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const ACCEPTED_EXTENSIONS = '.jpg,.jpeg,.png,.webp';
@@ -22,6 +23,7 @@ const STATUS_LABEL = {
 
 export const OCR_VARIANT_LABEL = {
   enhanced: 'Enhanced image',
+  binary: 'Black-and-white image',
   'enhanced-sparse': 'Enhanced image, sparse layout',
   original: 'Original image',
 };
@@ -70,13 +72,15 @@ async function getWorker() {
 const PSM_AUTO = '3';
 const PSM_SPARSE = '11';
 
-const cleanText = (raw) => (raw || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+// A pass this confident is taken without trying the remaining ones.
+const SURE_CONFIDENCE = 90;
 
 /**
  * Extracts text from an image file. The image is enhanced first (see
- * imagePreprocess.js). When confidence stays below `minConfidence`, two more
- * passes run (sparse layout, and the untouched image) and the most confident
- * non-empty result wins.
+ * imagePreprocess.js) and read twice: as enhanced gray, and as pure black and
+ * white, which drops busy backgrounds. When neither reaches `minConfidence`,
+ * two more passes run (sparse layout, and the untouched image). The most
+ * confident non-empty result wins. Low-confidence noise words are removed.
  * onProgress receives { label, progress } with progress from 0 to 1.
  * Resolves { text, confidence, variant }; rejects with a readable Error.
  */
@@ -91,17 +95,18 @@ export async function recognizeImage(file, onProgress = () => {}, { minConfidenc
   try {
     const worker = await getWorker();
     onProgress({ label: 'Enhancing image', progress: 0, status: 'preprocess' });
-    let enhanced = null;
+    let prepared = null;
     try {
-      enhanced = (await preprocessImage(file)).blob;
+      prepared = await preprocessImage(file);
     } catch {
       // A browser without canvas support still gets OCR on the original image.
     }
 
-    const passes = enhanced
+    const passes = prepared
       ? [
-          { variant: 'enhanced', image: enhanced, psm: PSM_AUTO },
-          { variant: 'enhanced-sparse', image: enhanced, psm: PSM_SPARSE },
+          { variant: 'enhanced', image: prepared.blob, psm: PSM_AUTO },
+          { variant: 'binary', image: prepared.binaryBlob, psm: PSM_AUTO, always: true },
+          { variant: 'enhanced-sparse', image: prepared.blob, psm: PSM_SPARSE },
           { variant: 'original', image: file, psm: PSM_AUTO },
         ]
       : [{ variant: 'original', image: file, psm: PSM_AUTO }];
@@ -109,17 +114,17 @@ export async function recognizeImage(file, onProgress = () => {}, { minConfidenc
     let best = null;
     for (let i = 0; i < passes.length; i += 1) {
       const pass = passes[i];
-      passLabel = i ? `(extra pass ${i} of ${passes.length - 1})` : '';
-      await worker.setParameters({ tessedit_pageseg_mode: pass.psm });
-      const { data } = await worker.recognize(pass.image);
-      const result = {
-        text: cleanText(data?.text),
-        confidence: typeof data?.confidence === 'number' ? data.confidence : null,
-        variant: pass.variant,
-      };
+      const bestConf = best?.text ? (best.confidence ?? 0) : -1;
+      if (bestConf >= SURE_CONFIDENCE) break;
+      if (!pass.always && bestConf >= minConfidence) break;
+      passLabel = i ? `(pass ${i + 1} of ${passes.length})` : '';
+      await worker.setParameters({ tessedit_pageseg_mode: pass.psm, user_defined_dpi: '300' });
+      const { data } = await worker.recognize(pass.image, {}, { text: true, blocks: true });
+      const parsed = data?.blocks ? textFromBlocks(data.blocks) : { text: data?.text || '', confidence: data?.confidence ?? null };
+      const result = { text: fixCommonMisreads(parsed.text.trim()), confidence: parsed.confidence, variant: pass.variant };
       if (!best || (result.text && (!best.text || (result.confidence ?? 0) > (best.confidence ?? 0)))) best = result;
-      if (best.text && (best.confidence ?? 0) >= minConfidence) break;
     }
+    if (best && typeof best.confidence === 'number') best.confidence = Math.round(best.confidence);
     return best;
   } catch (err) {
     const message = String(err?.message || err || '');

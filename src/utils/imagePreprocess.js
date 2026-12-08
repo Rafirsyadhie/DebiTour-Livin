@@ -83,10 +83,79 @@ export function enhancePixels(rgba, width, height) {
     rgba[o + 2] = out[i];
     rgba[o + 3] = 255;
   }
-  return { inverted, contrast: { lo, hi } };
+  return { inverted, contrast: { lo, hi }, stretched: gray };
 }
 
-/** Returns a PNG blob of the enhanced image, plus what was changed. */
+/**
+ * Otsu's method: the gray level that best splits a histogram into two classes.
+ * When an empty gap between the classes gives the same split for many levels,
+ * the middle of the gap is returned rather than its lower edge.
+ */
+export function otsuThreshold(hist, total) {
+  let sumAll = 0;
+  for (let v = 0; v < 256; v += 1) sumAll += v * hist[v];
+  let sumBack = 0;
+  let weightBack = 0;
+  let first = 127;
+  let last = 127;
+  let bestVar = -1;
+  for (let t = 0; t < 256; t += 1) {
+    weightBack += hist[t];
+    sumBack += t * hist[t];
+    if (!weightBack) continue;
+    const weightFore = total - weightBack;
+    if (!weightFore) break;
+    const diff = sumBack / weightBack - (sumAll - sumBack) / weightFore;
+    const between = weightBack * weightFore * diff * diff;
+    if (between > bestVar * (1 + 1e-9)) {
+      bestVar = between;
+      first = t;
+      last = t;
+    } else if (between >= bestVar * (1 - 1e-9)) {
+      last = t;
+    }
+  }
+  return Math.round((first + last) / 2);
+}
+
+/**
+ * Turns the contrast-stretched gray image (dark text on light, before
+ * sharpening) into pure black and white, written into `rgba`. On a busy photo
+ * or texture this drops the background, which Tesseract otherwise reads as
+ * stray letters. The cut sits halfway between Otsu's threshold and the mean of
+ * the dark class: text is the darkest thing left after enhancement, while
+ * textured backgrounds sit close to Otsu's threshold.
+ */
+export function binarizePixels(gray, rgba) {
+  const n = gray.length;
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < n; i += 1) hist[gray[i]] += 1;
+  const otsu = otsuThreshold(hist, n);
+  let darkSum = 0;
+  let darkCount = 0;
+  for (let v = 0; v <= otsu; v += 1) {
+    darkSum += v * hist[v];
+    darkCount += hist[v];
+  }
+  const darkMean = darkCount ? darkSum / darkCount : 0;
+  const threshold = Math.round((otsu + darkMean) / 2);
+  for (let i = 0; i < n; i += 1) {
+    const o = i * 4;
+    const v = gray[i] > threshold ? 255 : 0;
+    rgba[o] = v;
+    rgba[o + 1] = v;
+    rgba[o + 2] = v;
+    rgba[o + 3] = 255;
+  }
+  return { threshold };
+}
+
+const toPng = (canvas) =>
+  new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The image could not be prepared for OCR.'))), 'image/png'),
+  );
+
+/** Returns PNG blobs of the enhanced and the black-and-white image, plus what was changed. */
 export async function preprocessImage(file) {
   const bitmap = await createImageBitmap(file);
   try {
@@ -101,12 +170,13 @@ export async function preprocessImage(file) {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bitmap, 0, 0, width, height);
     const image = ctx.getImageData(0, 0, width, height);
-    const info = enhancePixels(image.data, width, height);
+    const { stretched, ...info } = enhancePixels(image.data, width, height);
     ctx.putImageData(image, 0, 0);
-    const blob = await new Promise((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The image could not be prepared for OCR.'))), 'image/png'),
-    );
-    return { blob, scale, ...info };
+    const blob = await toPng(canvas);
+    const { threshold } = binarizePixels(stretched, image.data);
+    ctx.putImageData(image, 0, 0);
+    const binaryBlob = await toPng(canvas);
+    return { blob, binaryBlob, threshold, scale, ...info };
   } finally {
     bitmap.close?.();
   }

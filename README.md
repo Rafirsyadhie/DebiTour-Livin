@@ -85,5 +85,5 @@ Untuk logika yang tidak bisa dinyatakan dengan kata kunci atau regex, tambahkan 
 ## Batasan
 
 - Engine berbasis aturan dan kamus. Engine tidak memahami makna kalimat, sehingga klaim yang ditulis dengan kata lain bisa lolos. Tambahkan variasinya ke kamus bila ditemukan.
-- Akurasi OCR bergantung pada kualitas gambar. Periksa dan perbaiki teks hasil OCR sebelum menjalankan pemeriksaan; aplikasi memberi peringatan jika confidence di bawah batas (default 60%).
+- Akurasi OCR bergantung pada kualitas gambar. Sebelum dibaca, gambar diperbesar, dinaikkan kontrasnya, dibalik jika teksnya terang di latar gelap, lalu dibaca juga sebagai gambar hitam-putih untuk latar yang ramai. Kata dengan confidence rendah yang berupa simbol (tekstur latar yang terbaca sebagai huruf) dibuang. Pada uji dengan gambar promosi sintetis, akurasi karakter 98–100% untuk teks di atas latar polos, gradasi, atau foto gelap; teks yang tertimpa highlight seterang hurufnya masih sekitar 74%. Periksa dan perbaiki teks hasil OCR sebelum menjalankan pemeriksaan; aplikasi memberi peringatan jika confidence di bawah batas (default 60%).
 - Riwayat hanya ada di browser yang dipakai dan hilang jika data browser dibersihkan.

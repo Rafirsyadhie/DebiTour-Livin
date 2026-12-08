@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { enhancePixels, scaleFor } from './imagePreprocess.js';
+import { binarizePixels, enhancePixels, otsuThreshold, scaleFor } from './imagePreprocess.js';
 
 function image(width, height, pixel) {
   const rgba = new Uint8ClampedArray(width * height * 4);
@@ -39,4 +39,20 @@ test('pale grey text on white is stretched to full contrast and not inverted', (
   assert.equal(inverted, false);
   assert.ok(grayAt(rgba, w, 9, 5) < 30);
   assert.ok(grayAt(rgba, w, 2, 5) > 225);
+});
+
+test('Otsu puts the threshold in the middle of the gap between two tones', () => {
+  const hist = new Uint32Array(256);
+  hist[30] = 100;
+  hist[200] = 300;
+  assert.equal(otsuThreshold(hist, 400), 115);
+});
+
+test('black and white keeps dark text, edges included, and drops a textured background', () => {
+  // 0-40 = text and its anti-aliased edge, 140-200 = photo texture behind it.
+  const gray = Uint8ClampedArray.from([0, 0, 40, 140, 150, 160, 170, 180, 190, 200]);
+  const rgba = new Uint8ClampedArray(gray.length * 4);
+  binarizePixels(gray, rgba);
+  const out = Array.from({ length: gray.length }, (_, i) => rgba[i * 4]);
+  assert.deepEqual(out, [0, 0, 0, 255, 255, 255, 255, 255, 255, 255]);
 });
