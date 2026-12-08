@@ -5,7 +5,6 @@ import { SidebarContent } from './Sidebar.jsx';
 import { Header } from './Header.jsx';
 import { breadcrumbFor } from './navigation.js';
 import { useAppData } from '../../context/AppDataContext.jsx';
-import { useLocalStorage } from '../../hooks/useLocalStorage.js';
 
 function PageLoading() {
   return (
@@ -17,7 +16,6 @@ function PageLoading() {
 }
 
 export function AppLayout() {
-  const [collapsed, setCollapsed] = useLocalStorage('mcc:sidebar-collapsed', false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { storageError } = useAppData();
   const { pathname, hash } = useLocation();
@@ -58,12 +56,8 @@ export function AppLayout() {
         Skip to content
       </a>
 
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 hidden transition-[width] duration-200 ease-[var(--ease-out-strong)] lg:block ${
-          collapsed ? 'w-[76px]' : 'w-64'
-        }`}
-      >
-        <SidebarContent collapsed={collapsed} onToggleCollapse={() => setCollapsed(!collapsed)} />
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">
+        <SidebarContent />
       </aside>
 
       {drawerOpen && (
@@ -75,7 +69,7 @@ export function AppLayout() {
         </div>
       )}
 
-      <div className={`flex min-h-dvh flex-col transition-[padding] duration-200 ease-[var(--ease-out-strong)] ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-64'}`}>
+      <div className="flex min-h-dvh flex-col lg:pl-64">
         <Header onOpenMenu={() => setDrawerOpen(true)} />
         {storageError && (
           <div role="alert" className="flex items-start gap-2 border-b border-warn-line bg-warn-bg px-4 py-2.5 text-sm text-warn-ink sm:px-6">

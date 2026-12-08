@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router';
-import { ChevronsLeft, ChevronsRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { NAV_ITEMS, initials } from './navigation.js';
 import { useAppData } from '../../context/AppDataContext.jsx';
 
@@ -16,7 +16,7 @@ export function AppMark({ className = 'size-9' }) {
   );
 }
 
-function NavItem({ item, collapsed, onNavigate }) {
+function NavItem({ item, onNavigate }) {
   const Icon = item.icon;
   return (
     <li>
@@ -24,11 +24,8 @@ function NavItem({ item, collapsed, onNavigate }) {
         to={item.to}
         end={item.end}
         onClick={onNavigate}
-        title={collapsed ? item.label : undefined}
         className={({ isActive }) =>
-          `group relative flex h-11 items-center gap-3 rounded-lg text-sm font-medium transition-colors duration-150 ${
-            collapsed ? 'justify-center px-0' : 'px-3'
-          } ${isActive ? 'bg-white/12 text-white' : 'text-white/75 hover:bg-white/6 hover:text-white'}`
+          `group relative flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${isActive ? 'bg-white/12 text-white' : 'text-white/75 hover:bg-white/6 hover:text-white'}`
         }
       >
         {({ isActive }) => (
@@ -41,7 +38,7 @@ function NavItem({ item, collapsed, onNavigate }) {
               aria-hidden="true"
             />
             <Icon className={`size-[19px] shrink-0 ${isActive ? 'text-gold-500' : ''}`} aria-hidden="true" />
-            <span className={collapsed ? 'sr-only' : 'truncate'}>{item.label}</span>
+            <span className="truncate">{item.label}</span>
           </>
         )}
       </NavLink>
@@ -49,18 +46,16 @@ function NavItem({ item, collapsed, onNavigate }) {
   );
 }
 
-export function SidebarContent({ collapsed = false, onToggleCollapse, onNavigate, onClose, mobile = false }) {
+export function SidebarContent({ onNavigate, onClose, mobile = false }) {
   const { app } = useAppData();
   return (
     <div className="on-dark flex h-full flex-col bg-navy-800 text-white">
-      <div className={`flex h-16 shrink-0 items-center gap-3 border-b border-white/10 ${collapsed ? 'justify-center px-2' : 'px-4'}`}>
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-4">
         <AppMark />
-        {!collapsed && (
-          <div className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.2]">
-            <p>Marketing Compliance</p>
-            <p>Checker</p>
-          </div>
-        )}
+        <div className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.2]">
+          <p>Marketing Compliance</p>
+          <p>Checker</p>
+        </div>
         {mobile && (
           <button
             type="button"
@@ -76,7 +71,7 @@ export function SidebarContent({ collapsed = false, onToggleCollapse, onNavigate
       <nav aria-label="Main navigation" className="scroll-thin flex-1 overflow-y-auto px-3 py-4">
         <ul className="space-y-1">
           {NAV_ITEMS.map((item) => (
-            <NavItem key={item.to} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+            <NavItem key={item.to} item={item} onNavigate={onNavigate} />
           ))}
         </ul>
       </nav>
@@ -85,31 +80,16 @@ export function SidebarContent({ collapsed = false, onToggleCollapse, onNavigate
         <NavLink
           to="/settings#profile"
           onClick={onNavigate}
-          title={collapsed ? `${app.profileName} · ${app.profileUnit}` : undefined}
-          className={`flex items-center gap-3 rounded-lg p-2 hover:bg-white/6 ${collapsed ? 'justify-center' : ''}`}
+          className="flex items-center gap-3 rounded-lg p-2 hover:bg-white/6"
         >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-semibold text-white">
             {initials(app.profileName)}
           </span>
-          <span className={collapsed ? 'sr-only' : 'min-w-0 flex-1 leading-tight'}>
+          <span className="min-w-0 flex-1 leading-tight">
             <span className="block truncate text-sm font-medium">{app.profileName}</span>
             <span className="block truncate text-xs text-white/70">{app.profileUnit}</span>
           </span>
         </NavLink>
-        {onToggleCollapse && (
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!collapsed}
-            className={`mt-2 flex h-10 w-full items-center gap-3 rounded-lg text-sm text-white/75 hover:bg-white/6 hover:text-white ${
-              collapsed ? 'justify-center' : 'px-3'
-            }`}
-          >
-            {collapsed ? <ChevronsRight className="size-[18px]" aria-hidden="true" /> : <ChevronsLeft className="size-[18px]" aria-hidden="true" />}
-            {!collapsed && <span>Collapse</span>}
-          </button>
-        )}
       </div>
     </div>
   );
