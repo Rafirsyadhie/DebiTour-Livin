@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo } from 'reac
 import { useLocalStorage } from '../hooks/useLocalStorage.js';
 import { defaultRules } from '../data/defaultRules.js';
 import { defaultDetectionSettings } from '../data/defaultDetectionSettings.js';
-import { DEFAULT_APP_SETTINGS, KEYS, buildSampleHistory, clearAllLocalData } from '../utils/storage.js';
+import { DEFAULT_APP_SETTINGS, KEYS, buildSampleHistory, clearAllLocalData, formatCheckId, maxCheckNumber, renumberLegacyIds } from '../utils/storage.js';
 import { SEED_VERSION, migrateDetection, migrateRules, nextRuleId } from '../data/seedMigrations.js';
 
 const AppDataContext = createContext(null);
@@ -23,6 +23,13 @@ export function AppDataProvider({ children }) {
     setDetection((d) => migrateDetection(d));
     setApp((a) => ({ ...a, seedVersion: SEED_VERSION }));
   }, [storedApp.seedVersion, setRules, setDetection, setApp]);
+
+  // Checks saved before short IDs existed get running numbers, once.
+  useEffect(() => {
+    const { history: renumbered, last } = renumberLegacyIds(history, storedApp.lastCheckNumber || 0);
+    if (renumbered !== history) setHistory(renumbered);
+    if (last > (storedApp.lastCheckNumber || 0)) setApp((a) => ({ ...a, lastCheckNumber: last }));
+  }, [history, storedApp.lastCheckNumber, setHistory, setApp]);
 
   // When the browser storage is full, drop the oldest history entries first.
   useEffect(() => {
@@ -76,6 +83,12 @@ export function AppDataProvider({ children }) {
     (entry) => setHistory((h) => [entry, ...h.filter((e) => e.id !== entry.id)].slice(0, app.historyLimit)),
     [setHistory, app.historyLimit],
   );
+  // Hands out the next running Check ID and remembers it, so numbers are never reused.
+  const nextCheckId = useCallback(() => {
+    const n = Math.max(app.lastCheckNumber || 0, maxCheckNumber(history)) + 1;
+    setApp((a) => ({ ...a, lastCheckNumber: Math.max(a.lastCheckNumber || 0, n) }));
+    return formatCheckId(n);
+  }, [app.lastCheckNumber, history, setApp]);
   const deleteHistory = useCallback((id) => setHistory((h) => h.filter((e) => e.id !== id)), [setHistory]);
   // Replaces one stored check with update(entry); used for the manual review.
   const updateHistory = useCallback((id, update) => setHistory((h) => h.map((e) => (e.id === id ? update(e) : e))), [setHistory]);
@@ -127,6 +140,7 @@ export function AppDataProvider({ children }) {
       updateParameters,
       resetDetection,
       addHistory,
+      nextCheckId,
       deleteHistory,
       updateHistory,
       clearHistory,
@@ -139,7 +153,7 @@ export function AppDataProvider({ children }) {
     [
       rules, detection, history, app, rulesError, detectionError, historyError,
       addRule, updateRule, deleteRule, resetRules, saveDictionaryEntry, deleteDictionaryEntry, updateParameters,
-      resetDetection, addHistory, deleteHistory, updateHistory, clearHistory, clearSampleHistory, stripHistoryText, updateApp, importConfiguration,
+      resetDetection, addHistory, nextCheckId, deleteHistory, updateHistory, clearHistory, clearSampleHistory, stripHistoryText, updateApp, importConfiguration,
       clearLocalData,
     ],
   );

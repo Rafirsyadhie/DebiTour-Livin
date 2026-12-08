@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSegments } from './highlight.js';
 import { buildTextReport } from './reportUtils.js';
-import { buildHistoryEntry, exportConfiguration, validateConfiguration, DEFAULT_APP_SETTINGS } from './storage.js';
+import { buildHistoryEntry, exportConfiguration, formatCheckId, renumberLegacyIds, validateConfiguration, DEFAULT_APP_SETTINGS } from './storage.js';
 import { analyzeContent } from '../engine/detectionEngine.js';
 import { defaultRules } from '../data/defaultRules.js';
 import { defaultDetectionSettings } from '../data/defaultDetectionSettings.js';
@@ -35,9 +35,9 @@ test('highlight ignores out-of-range occurrences and returns one plain segment w
 test('history entry respects the store-full-text setting', () => {
   const text = 'Tabungan Mandiri bunga 3% p.a. Bank Mandiri berizin dan diawasi oleh OJK dan BI.';
   const result = analyzeContent(text, { rules: defaultRules(), settings: defaultDetectionSettings() });
-  const kept = buildHistoryEntry(result, { text, storeFullText: true });
+  const kept = buildHistoryEntry(result, { id: 'CHK-0007', text, storeFullText: true });
   const hidden = buildHistoryEntry(result, { text, storeFullText: false });
-  assert.match(kept.id, /^CHK-\d{8}-[A-Z0-9]{4}$/);
+  assert.equal(kept.id, 'CHK-0007');
   assert.equal(kept.text, text);
   assert.equal(hidden.text, null);
   assert.ok(hidden.preview.length <= 160);
@@ -69,4 +69,18 @@ test('configuration export round-trips through validation; bad files are rejecte
   assert.ok(bad.errors.some((e) => e.includes('Rule 1')));
   assert.ok(bad.errors.some((e) => e.includes('forbiddenPhrases')));
   assert.equal(validateConfiguration(null).ok, false);
+});
+
+test('old long check IDs are renumbered oldest first after the highest number in use', () => {
+  const entries = [
+    { id: 'CHK-20261208-AB12', createdAt: '2026-12-08T09:00:00Z' },
+    { id: 'CHK-0003', createdAt: '2026-12-07T09:00:00Z' },
+    { id: 'CHK-20261201-ZZ99', createdAt: '2026-12-01T09:00:00Z' },
+  ];
+  const { history, last } = renumberLegacyIds(entries, 5);
+  assert.deepEqual(history.map((e) => e.id), ['CHK-0007', 'CHK-0003', 'CHK-0006']);
+  assert.equal(last, 7);
+  const again = renumberLegacyIds(history, last);
+  assert.equal(again.history, history, 'nothing left to renumber returns the same array');
+  assert.equal(formatCheckId(12345), 'CHK-12345');
 });

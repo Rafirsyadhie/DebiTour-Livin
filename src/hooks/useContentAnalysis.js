@@ -19,7 +19,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * saves the result to Check History. Returns { stage, running, error, run }.
  */
 export function useContentAnalysis() {
-  const { rules, detection, app, addHistory } = useAppData();
+  const { rules, detection, app, addHistory, nextCheckId } = useAppData();
   const [stage, setStage] = useState(null);
   const [error, setError] = useState('');
   const runId = useRef(0);
@@ -39,6 +39,7 @@ export function useContentAnalysis() {
         await wait(Math.max(0, MIN_STAGE_MS - (performance.now() - shownAt)));
         if (id !== runId.current) return null;
         const entry = buildHistoryEntry(result, {
+          id: nextCheckId(),
           text,
           inputType,
           fileName,
@@ -54,7 +55,7 @@ export function useContentAnalysis() {
         if (id === runId.current) setStage(null);
       }
     },
-    [rules, detection, app.storeFullText, addHistory],
+    [rules, detection, app.storeFullText, addHistory, nextCheckId],
   );
 
   return { stage, running: stage !== null, error, run };
