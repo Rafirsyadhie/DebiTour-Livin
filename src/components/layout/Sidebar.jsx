@@ -56,10 +56,7 @@ export function SidebarContent({ collapsed = false, onToggleCollapse, onNavigate
         {!collapsed && (
           <div className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.2]">
             <p>Marketing Compliance</p>
-            <p className="flex items-center gap-2">
-              Checker
-              <span className="rounded bg-gold-500 px-1.5 py-px text-[10px] font-semibold leading-4 text-navy-950">Internal Tool</span>
-            </p>
+            <p>Checker</p>
           </div>
         )}
         {mobile && (
