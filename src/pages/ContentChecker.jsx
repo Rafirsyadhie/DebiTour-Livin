@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { ImageIcon, ScanSearch, TriangleAlert, Type } from 'lucide-react';
+import { Eraser, ImageIcon, ScanSearch, TriangleAlert, Type } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { useContentAnalysis } from '../hooks/useContentAnalysis.js';
 import { useImageOcr } from '../hooks/useImageOcr.js';
@@ -131,6 +131,16 @@ export default function ContentChecker() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Empties both inputs and the result on screen; the saved check stays in history.
+  const hasSomethingToClear = Boolean(text || image.file || current || inputError);
+  const clearAll = () => {
+    setText('');
+    if (image.file) image.remove();
+    setCurrent(null);
+    setInputError('');
+    (tab === 'text' ? textareaRef.current : null)?.focus();
+  };
+
   const switchTab = (id) => {
     setTab(id);
     setInputError('');
@@ -215,17 +225,29 @@ export default function ContentChecker() {
               Press <kbd className="rounded border border-line-strong bg-canvas px-1 font-sans text-[11px] whitespace-nowrap text-ink-2">Ctrl + Enter</kbd> to check.
             </span>
           </p>
-          <Button
-            variant="accent"
-            size="lg"
-            icon={ScanSearch}
-            loading={running}
-            disabled={ocrBusy}
-            onClick={() => checkInput()}
-            className="w-full sm:w-auto"
-          >
-            {running ? 'Checking...' : 'Check Content'}
-          </Button>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+            <Button
+              variant="ghost"
+              size="lg"
+              icon={Eraser}
+              disabled={running || !hasSomethingToClear}
+              onClick={clearAll}
+              className="w-full sm:w-auto"
+            >
+              Clear
+            </Button>
+            <Button
+              variant="accent"
+              size="lg"
+              icon={ScanSearch}
+              loading={running}
+              disabled={ocrBusy}
+              onClick={() => checkInput()}
+              className="w-full sm:w-auto"
+            >
+              {running ? 'Checking...' : 'Check Content'}
+            </Button>
+          </div>
         </div>
       </section>
 
