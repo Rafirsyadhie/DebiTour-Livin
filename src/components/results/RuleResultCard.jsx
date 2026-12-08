@@ -2,7 +2,7 @@ import { ChevronDown, CircleCheck, CircleMinus, Info, ScanText, Tag } from 'luci
 import { STATUS } from '../../engine/constants.js';
 import { SeverityTag, StatusBadge } from '../common/ui.jsx';
 import { plural } from '../../utils/textUtils.js';
-import { FindingVerdict } from './FindingVerdict.jsx';
+import { RuleStatusReview } from './RuleStatusReview.jsx';
 
 function Location({ finding }) {
   const [first, ...rest] = finding.occurrences;
@@ -22,7 +22,7 @@ function Location({ finding }) {
   );
 }
 
-function FindingItem({ finding: f, active, canLocate, onLocate, review }) {
+function FindingItem({ finding: f, active, canLocate, onLocate }) {
   const issue = f.severity === 'ISSUE';
   return (
     <li
@@ -82,12 +82,14 @@ function FindingItem({ finding: f, active, canLocate, onLocate, review }) {
           </>
         )}
       </dl>
-      {review && <FindingVerdict current={review.verdicts[f.id]} onSave={(v) => review.onSave(f, v)} />}
     </li>
   );
 }
 
-export function RuleResultCard({ result: r, expanded, onToggle, activeId, canLocate, onLocate, findingReview }) {
+export function RuleResultCard({ result: r, expanded, onToggle, activeId, canLocate, onLocate, ruleReview }) {
+  // r.status is the status shown (manual when the reviewer changed it); the
+  // explanation below always follows what the engine found.
+  const engineStatus = r.engineStatus ?? r.status;
   const panelId = `rule-panel-${r.ruleId}`;
   const count = r.findings.length;
   const triggerWords = [...new Set((r.applicability?.triggers || []).map((t) => t.keyword.toLowerCase()))];
@@ -106,6 +108,7 @@ export function RuleResultCard({ result: r, expanded, onToggle, activeId, canLoc
             <span className="block text-sm font-semibold text-ink">{r.ruleName}</span>
             <span className="mt-0.5 block text-xs text-muted">
               {r.ruleId} · {r.category}
+              {r.engineStatus && <span className="font-medium text-navy-800"> · Set manually</span>}
             </span>
           </span>
           {count > 0 && (
@@ -122,20 +125,20 @@ export function RuleResultCard({ result: r, expanded, onToggle, activeId, canLoc
       {expanded && (
         <div id={panelId} className="border-t border-line px-4 pt-3.5 pb-4">
           <p className="text-sm leading-relaxed text-muted">{r.ruleDescription}</p>
-          {r.status !== STATUS.NA && triggerWords.length > 0 && (
+          {engineStatus !== STATUS.NA && triggerWords.length > 0 && (
             <p className="mt-2 flex items-start gap-1.5 text-xs text-subtle">
               <Tag className="mt-px size-3.5 shrink-0" aria-hidden="true" />
               <span>Applied because the content mentions: {triggerWords.join(', ')}</span>
             </p>
           )}
 
-          {r.status === STATUS.NA && (
+          {engineStatus === STATUS.NA && (
             <p className="mt-3 flex items-start gap-2 rounded-lg bg-na-bg px-3 py-2.5 text-sm text-na-ink">
               <CircleMinus className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {r.summary}
             </p>
           )}
-          {r.status === STATUS.PASS && (
+          {engineStatus === STATUS.PASS && (
             <p className="mt-3 flex items-start gap-2 rounded-lg bg-pass-bg px-3 py-2.5 text-sm text-pass-ink">
               <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {r.summary}
@@ -150,7 +153,6 @@ export function RuleResultCard({ result: r, expanded, onToggle, activeId, canLoc
                   active={activeId === f.id}
                   canLocate={canLocate}
                   onLocate={onLocate}
-                  review={findingReview && { verdicts: findingReview.verdicts, onSave: (finding, v) => findingReview.onSave(finding, r, v) }}
                 />
               ))}
             </ul>
@@ -165,6 +167,7 @@ export function RuleResultCard({ result: r, expanded, onToggle, activeId, canLoc
               ))}
             </ul>
           )}
+          {ruleReview && <RuleStatusReview rule={r} manual={ruleReview.manual[r.ruleId]} onSave={(v) => ruleReview.onSave(r, v)} />}
         </div>
       )}
     </article>

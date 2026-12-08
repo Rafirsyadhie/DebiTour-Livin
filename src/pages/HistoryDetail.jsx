@@ -8,7 +8,8 @@ import { EmptyState, PageHeader } from '../components/common/ui.jsx';
 import { useToast } from '../components/common/Toast.jsx';
 import { ResultView } from '../components/results/ResultView.jsx';
 import { ReviewPanel } from '../components/history/ReviewPanel.jsx';
-import { applyFindingVerdict, applyReviewUpdate, FINDING_VERDICT_LABEL, REVIEW_LABEL, reviewOf } from '../utils/review.js';
+import { applyReviewUpdate, applyRuleStatus, REVIEW_LABEL, reviewOf } from '../utils/review.js';
+import { statusMeta } from '../components/common/status.js';
 import { formatDateTime } from '../utils/format.js';
 
 function BackLink() {
@@ -85,13 +86,11 @@ export default function HistoryDetail() {
       />
       <ResultView
         entry={entry}
-        findingReview={{
-          verdicts: reviewOf(entry).findings,
-          onSave: (finding, rule, { verdict, note }) => {
-            updateHistory(entry.id, (e) =>
-              applyFindingVerdict(e, { findingId: finding.id, findingTitle: `${rule.ruleName}: ${finding.title}`, verdict, note, author: app.profileName }),
-            );
-            toast(`Finding marked ${FINDING_VERDICT_LABEL[verdict]}.`);
+        ruleReview={{
+          manual: reviewOf(entry).rules,
+          onSave: (rule, { status, note }) => {
+            updateHistory(entry.id, (e) => applyRuleStatus(e, { ruleId: rule.ruleId, status, note, author: app.profileName }));
+            toast(`${rule.ruleName} set to ${statusMeta(status).label}.`);
           },
         }}
         onCheckAgain={() => navigate('/checker', { state: { text: entry.text, autoRun: true } })}

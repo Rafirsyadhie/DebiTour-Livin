@@ -23,14 +23,18 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
 /**
  * Full result: overall status, summary, highlighted text and rule-by-rule
  * results. Shared by the Content Checker and the Check History detail page.
- * Remount it (key) when the entry changes. Pass findingReview
- * ({ verdicts, onSave(finding, rule, { verdict, note }) }) to let the reviewer
- * assess each finding.
+ * Remount it (key) when the entry changes. Pass ruleReview
+ * ({ manual: { [ruleId]: { status, ... } }, onSave(rule, { status, note }) })
+ * to let the reviewer set rule statuses by hand.
  */
-export function ResultView({ entry, text = entry.text, onCheckAgain, checkAgainDisabled, checkAgainTitle, findingReview }) {
+export function ResultView({ entry, text = entry.text, onCheckAgain, checkAgainDisabled, checkAgainTitle, ruleReview }) {
+  const manual = ruleReview?.manual;
   const rules = useMemo(
-    () => [...entry.ruleResults].sort((a, b) => ORDER[a.status] - ORDER[b.status] || STATUS_RANK[b.severity] - STATUS_RANK[a.severity]),
-    [entry.ruleResults],
+    () =>
+      entry.ruleResults
+        .map((r) => (manual?.[r.ruleId] ? { ...r, status: manual[r.ruleId].status, engineStatus: r.status } : r))
+        .sort((a, b) => ORDER[a.status] - ORDER[b.status] || STATUS_RANK[b.severity] - STATUS_RANK[a.severity]),
+    [entry.ruleResults, manual],
   );
   const [filter, setFilter] = useState('all');
   const [expanded, setExpanded] = useState(() => new Set(rules.filter((r) => r.findings.length).map((r) => r.ruleId)));
@@ -148,7 +152,7 @@ export function ResultView({ entry, text = entry.text, onCheckAgain, checkAgainD
                 activeId={focus.id}
                 canLocate={Boolean(text)}
                 onLocate={locateInText}
-                findingReview={findingReview}
+                ruleReview={ruleReview}
               />
             ))}
             {!visible.length && <p className="rounded-xl border border-dashed border-line-strong px-4 py-8 text-center text-sm text-subtle">No rule has this status.</p>}

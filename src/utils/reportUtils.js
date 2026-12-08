@@ -3,21 +3,23 @@
 
 import { STATUS } from '../engine/constants.js';
 import { formatDateTime } from './format.js';
-import { FINDING_VERDICT_LABEL, REVIEW_LABEL, reviewOf } from './review.js';
+import { REVIEW_LABEL, reviewOf, reviewedOverall } from './review.js';
 
-// One line per log item: a status change, a note, or a verdict on a finding.
+const STATUS_TEXT = { [STATUS.PASS]: 'PASS', [STATUS.WARNING]: 'WARNING', [STATUS.ISSUE]: 'ISSUE', [STATUS.NA]: 'N/A' };
+
+// One line per log item: a review status change, a manual rule status, or a note.
 function logHeadline(item) {
-  if (item.type === 'finding') return `${FINDING_VERDICT_LABEL[item.verdict]}: ${item.findingTitle || item.findingId}`;
+  if (item.type === 'rule') return `${item.ruleId} ${item.ruleName}: ${STATUS_TEXT[item.from]} -> ${STATUS_TEXT[item.to]}`;
+  if (item.type) return '';
   return item.from !== item.to ? `${REVIEW_LABEL[item.from]} -> ${REVIEW_LABEL[item.to]}` : '';
 }
 
-function verdictText(review, finding) {
-  const v = review.findings[finding.id];
-  if (!v) return '';
-  return `${FINDING_VERDICT_LABEL[v.verdict]} (${v.author})${v.note ? ` - ${v.note}` : ''}`;
+// "Manual: PASS (engine ISSUE) by Rafi - note", or '' when the engine status stands.
+function manualText(review, rule) {
+  const m = review.rules[rule.ruleId];
+  if (!m) return '';
+  return `Manual: ${STATUS_TEXT[m.status]} (engine ${STATUS_TEXT[rule.status]}) by ${m.author}${m.note ? ` - ${m.note}` : ''}`;
 }
-
-const STATUS_TEXT = { [STATUS.PASS]: 'PASS', [STATUS.WARNING]: 'WARNING', [STATUS.ISSUE]: 'ISSUE', [STATUS.NA]: 'N/A' };
 export const REVIEW_NOTE =
   'This result is an initial screening by a rule-based engine. Final approval still requires validation by a reviewer or the Compliance team.';
 
@@ -47,6 +49,7 @@ export function buildTextReport(entry, text = entry.text) {
   out.push(`Engine        : ${entry.engine?.kind || 'Rule-based'} v${entry.engine?.version || '-'}`);
   out.push(`Overall status: ${STATUS_TEXT[entry.overallStatus]}`);
   out.push(`Review status : ${REVIEW_LABEL[reviewOf(entry).status]}`);
+  if (Object.keys(reviewOf(entry).rules).length) out.push(`After review  : ${STATUS_TEXT[reviewedOverall(entry)]}`);
   out.push('');
   out.push(`Rules checked: ${s.checked} of ${s.total} active · Passed ${s.pass} · Warning ${s.warning} · Issue ${s.issue} · Not applicable ${s.na}`);
   out.push(`Findings: ${s.findings} (${s.issueFindings} issue, ${s.warningFindings} warning)`);
@@ -69,7 +72,9 @@ export function buildTextReport(entry, text = entry.text) {
   out.push('-'.repeat(12));
   for (const r of entry.ruleResults) {
     out.push('');
-    out.push(`[${STATUS_TEXT[r.status]}] ${r.ruleId} · ${r.ruleName}`);
+    const manual = manualText(review, r);
+    out.push(`[${STATUS_TEXT[review.rules[r.ruleId]?.status || r.status]}] ${r.ruleId} · ${r.ruleName}`);
+    if (manual) out.push(`  ${manual}`);
     if (r.status === STATUS.NA || r.status === STATUS.PASS) {
       if (r.summary) out.push(`  ${r.summary}`);
       continue;
@@ -80,8 +85,6 @@ export function buildTextReport(entry, text = entry.text) {
       if (f.location) out.push(`     Location  : ${locationText(f)}`);
       out.push(`     Reason    : ${f.reason}`);
       if (f.suggestion) out.push(`     Suggestion: ${f.suggestion}`);
-      const verdict = verdictText(review, f);
-      if (verdict) out.push(`     Reviewer  : ${verdict}`);
     });
   }
   if (text) {
@@ -223,6 +226,7 @@ export async function downloadPdfReport(entry, text = entry.text) {
     ['Findings', `${s.findings} (${s.issueFindings} issue, ${s.warningFindings} warning)`],
     ['Engine', `${entry.engine?.kind || 'Rule-based'} v${entry.engine?.version || '-'}`],
     ['Review status', REVIEW_LABEL[reviewOf(entry).status]],
+    ...(Object.keys(reviewOf(entry).rules).length ? [['After review', STATUS_TEXT[reviewedOverall(entry)]]] : []),
   ];
   for (const [k, v] of meta) {
     ensure(16);
@@ -254,18 +258,21 @@ export async function downloadPdfReport(entry, text = entry.text) {
 
   write('Rule results', { size: 12, style: 'bold', color: COLORS.navy, gap: 6 });
   for (const r of entry.ruleResults) {
-    const rt = COLORS[r.status] || COLORS[STATUS.NA];
+    const shown = review.rules[r.ruleId]?.status || r.status;
+    const rt = COLORS[shown] || COLORS[STATUS.NA];
     ensure(40);
     doc.setFillColor(...rt.bg);
     doc.roundedRect(M, y, 62, 16, 3, 3, 'F');
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
     doc.setTextColor(...rt.fg);
-    doc.text(STATUS_TEXT[r.status], M + 31, y + 11, { align: 'center' });
+    doc.text(STATUS_TEXT[shown], M + 31, y + 11, { align: 'center' });
     doc.setFontSize(10.5);
     doc.setTextColor(...COLORS.ink);
     doc.text(doc.splitTextToSize(pdfSafe(`${r.ruleId}  ${r.ruleName}`), CW - 72)[0], M + 72, y + 12);
     y += 22;
+    const manual = manualText(review, r);
+    if (manual) write(manual, { size: 9.5, style: 'bold', indent: 72, gap: 3 });
     if (r.status === STATUS.NA || r.status === STATUS.PASS) {
       if (r.summary) write(r.summary, { size: 9.5, color: COLORS.muted, indent: 72, gap: 8 });
       else y += 4;
@@ -277,8 +284,6 @@ export async function downloadPdfReport(entry, text = entry.text) {
       if (f.location) write(`Location: ${locationText(f)}`, { size: 9.5, indent: 84, gap: 1 });
       write(`Reason: ${f.reason}`, { size: 9.5, indent: 84, gap: 1 });
       if (f.suggestion) write(`Suggestion: ${f.suggestion}`, { size: 9.5, indent: 84, color: COLORS.navy, gap: 1 });
-      const verdict = verdictText(review, f);
-      if (verdict) write(`Reviewer: ${verdict}`, { size: 9.5, style: 'bold', indent: 84, gap: 1 });
       y += 6;
     });
     y += 4;

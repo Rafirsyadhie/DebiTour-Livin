@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FINDING_VERDICT, REVIEW_STATUS, applyFindingVerdict, applyReviewUpdate, findingProgress, reviewOf, validateFindingVerdict, validateReviewUpdate } from './review.js';
+import { REVIEW_STATUS, applyReviewUpdate, applyRuleStatus, finalRuleStatus, reviewOf, reviewedOverall, reviewedRuleResults, validateReviewUpdate, validateRuleStatus } from './review.js';
 
 const entry = { id: 'CHK-1', overallStatus: 'ISSUE' };
 
 test('a check without a review is pending with an empty log', () => {
-  assert.deepEqual(reviewOf(entry), { status: REVIEW_STATUS.PENDING, updatedAt: null, findings: {}, log: [] });
+  assert.deepEqual(reviewOf(entry), { status: REVIEW_STATUS.PENDING, updatedAt: null, rules: {}, log: [] });
   assert.equal(reviewOf({ review: { status: 'nonsense' } }).status, REVIEW_STATUS.PENDING);
 });
 
@@ -33,31 +33,50 @@ test('every update needs a note', () => {
 });
 
 const checked = {
-  id: 'CHK-2',
+  id: 'CHK-0002',
+  overallStatus: 'ISSUE',
   ruleResults: [
-    { ruleId: 'RULE-002', findings: [{ id: 'RULE-002-F1', title: 'Disclaimer tidak lengkap' }] },
-    { ruleId: 'RULE-005', findings: [{ id: 'RULE-005-F1' }, { id: 'RULE-005-F2' }] },
-    { ruleId: 'RULE-001', findings: [] },
+    { ruleId: 'RULE-002', ruleName: 'Bank Mandiri Disclaimer', status: 'ISSUE', findings: [{ id: 'RULE-002-F1' }] },
+    { ruleId: 'RULE-005', ruleName: 'Rate & Promo', status: 'WARNING', findings: [{ id: 'RULE-005-F1' }] },
+    { ruleId: 'RULE-009', ruleName: 'Asterisk Usage', status: 'PASS', findings: [] },
+    { ruleId: 'RULE-007', ruleName: 'Investment Risk', status: 'NOT_APPLICABLE', findings: [] },
   ],
 };
+const rule = (id) => checked.ruleResults.find((r) => r.ruleId === id);
 
-test('a false positive needs a reason; agreeing with the engine does not', () => {
-  assert.equal(validateFindingVerdict({ verdict: FINDING_VERDICT.VALID }), '');
-  assert.match(validateFindingVerdict({ verdict: FINDING_VERDICT.FALSE_POSITIVE, note: ' ' }), /Explain why/);
-  assert.equal(validateFindingVerdict({ verdict: FINDING_VERDICT.FALSE_POSITIVE, note: 'Kata ini nama produk resmi.' }), '');
-  assert.match(validateFindingVerdict({ verdict: 'maybe' }), /Choose Valid or False positive/);
+test('a manual rule status needs a different status and a note', () => {
+  assert.equal(validateRuleStatus(checked, rule('RULE-002'), { status: 'PASS', note: 'Disclaimer ada di halaman 2.' }), '');
+  assert.match(validateRuleStatus(checked, rule('RULE-002'), { status: 'PASS', note: ' ' }), /Write a note/);
+  assert.match(validateRuleStatus(checked, rule('RULE-002'), { status: 'ISSUE', note: 'x' }), /different status/);
+  assert.match(validateRuleStatus(checked, rule('RULE-002'), { status: 'MAYBE', note: 'x' }), /Choose a status/);
 });
 
-test('finding verdicts are stored per finding, logged, and counted; a later verdict replaces the earlier one', () => {
-  let next = applyFindingVerdict(checked, { findingId: 'RULE-002-F1', findingTitle: 'Disclaimer tidak lengkap', verdict: FINDING_VERDICT.VALID, author: 'Rafi' });
-  next = applyFindingVerdict(next, { findingId: 'RULE-005-F1', verdict: FINDING_VERDICT.FALSE_POSITIVE, note: 'Batas maksimum ada di gambar.' });
-  assert.deepEqual(findingProgress(next), { total: 3, assessed: 2, falsePositive: 1 });
-  assert.equal(next.review.status, REVIEW_STATUS.PENDING, 'a verdict does not change the review status');
-  next = applyFindingVerdict(next, { findingId: 'RULE-005-F1', verdict: FINDING_VERDICT.VALID });
-  assert.deepEqual(findingProgress(next), { total: 3, assessed: 2, falsePositive: 0 });
-  assert.equal(next.review.log.length, 3);
-  assert.equal(next.review.log[0].type, 'finding');
-  // A status update afterwards keeps the verdicts.
+test('manual statuses change the reviewed overall but never the engine result, and are logged', () => {
+  let next = applyRuleStatus(checked, { ruleId: 'RULE-002', status: 'PASS', note: 'Disclaimer ada di halaman 2.', author: 'Rafi' });
+  assert.equal(next.overallStatus, 'ISSUE', 'engine overall is unchanged');
+  assert.equal(rule('RULE-002').status, 'ISSUE');
+  assert.equal(finalRuleStatus(next, rule('RULE-002')), 'PASS');
+  assert.equal(reviewedOverall(next), 'WARNING');
+  next = applyRuleStatus(next, { ruleId: 'RULE-005', status: 'NOT_APPLICABLE', note: 'Bukan promo.' });
+  assert.equal(reviewedOverall(next), 'PASS');
+  next = applyRuleStatus(next, { ruleId: 'RULE-009', status: 'ISSUE', note: 'Asterisk terlalu kecil di visual.' });
+  assert.equal(reviewedOverall(next), 'ISSUE');
+  const reviewed = reviewedRuleResults(next).find((r) => r.ruleId === 'RULE-009');
+  assert.deepEqual([reviewed.status, reviewed.engineStatus], ['ISSUE', 'PASS']);
+  assert.deepEqual(next.review.log.map((i) => [i.type, i.ruleId, i.from, i.to]), [
+    ['rule', 'RULE-002', 'ISSUE', 'PASS'],
+    ['rule', 'RULE-005', 'WARNING', 'NOT_APPLICABLE'],
+    ['rule', 'RULE-009', 'PASS', 'ISSUE'],
+  ]);
+  // Back to the engine's own status removes the override but is still logged.
+  next = applyRuleStatus(next, { ruleId: 'RULE-009', status: 'PASS', note: 'Dicek ulang, ukuran cukup.' });
+  assert.equal(reviewOf(next).rules['RULE-009'], undefined);
+  assert.equal(next.review.log.length, 4);
+  // A review status update keeps the manual statuses.
   const decided = applyReviewUpdate(next, { status: REVIEW_STATUS.APPROVED, note: 'OK' });
-  assert.equal(reviewOf(decided).findings['RULE-002-F1'].verdict, FINDING_VERDICT.VALID);
+  assert.equal(reviewOf(decided).rules['RULE-002'].status, 'PASS');
+});
+
+test('without manual statuses the reviewed overall is the engine overall', () => {
+  assert.equal(reviewedOverall(checked), 'ISSUE');
 });

@@ -2,17 +2,16 @@ import { useState } from 'react';
 import { ArrowRight, Save } from 'lucide-react';
 import { Button } from '../common/Button.jsx';
 import { Field, Segmented, TextArea } from '../common/Fields.jsx';
-import { Panel } from '../common/ui.jsx';
 import { formatDateTime } from '../../utils/format.js';
-import { findingProgress, MAX_NOTE_LENGTH, REVIEW_LABEL, REVIEW_ORDER, reviewOf, validateReviewUpdate } from '../../utils/review.js';
-import { VerdictBadge } from '../results/FindingVerdict.jsx';
+import { MAX_NOTE_LENGTH, REVIEW_LABEL, REVIEW_ORDER, reviewOf, reviewedOverall, validateReviewUpdate } from '../../utils/review.js';
+import { Panel, StatusBadge } from '../common/ui.jsx';
 import { REVIEW_META, ReviewBadge } from './ReviewBadge.jsx';
 
 const OPTIONS = REVIEW_ORDER.map((value) => ({ value, label: REVIEW_LABEL[value], icon: REVIEW_META[value].icon }));
 
 function LogItem({ item }) {
-  const finding = item.type === 'finding';
-  const changed = !finding && item.from !== item.to;
+  const ruleChange = item.type === 'rule';
+  const changed = !item.type && item.from !== item.to;
   return (
     <li className="py-3 first:pt-0 last:pb-0">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
@@ -22,11 +21,17 @@ function LogItem({ item }) {
           {formatDateTime(item.at)}
         </time>
       </p>
-      {finding && (
-        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-ink">
-          <VerdictBadge verdict={item.verdict} />
-          <span className="min-w-0">{item.findingTitle || item.findingId}</span>
-        </p>
+      {ruleChange && (
+        <div className="mt-1.5 text-sm text-ink">
+          <p className="min-w-0">
+            {item.ruleName} <span className="text-xs text-subtle">{item.ruleId}</span>
+          </p>
+          <p className="mt-1 flex flex-wrap items-center gap-1.5">
+            <StatusBadge status={item.from} size="sm" />
+            <ArrowRight className="size-3.5 text-subtle" aria-label="changed to" />
+            <StatusBadge status={item.to} size="sm" />
+          </p>
+        </div>
       )}
       {changed && (
         <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -43,7 +48,7 @@ function LogItem({ item }) {
 /** Reviewer decision and follow-up notes for one stored check. */
 export function ReviewPanel({ entry, author, onSave }) {
   const review = reviewOf(entry);
-  const progress = findingProgress(entry);
+  const manualCount = Object.keys(review.rules).length;
   const [status, setStatus] = useState(review.status);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -64,10 +69,12 @@ export function ReviewPanel({ entry, author, onSave }) {
       description="Record your decision after checking the content yourself. The engine result below stays as it was."
       actions={
         <>
-          {progress.total > 0 && (
-            <span className="num text-xs text-subtle">
-              {progress.assessed} of {progress.total} findings assessed
-              {progress.falsePositive > 0 && ` · ${progress.falsePositive} false positive`}
+          {manualCount > 0 && (
+            <span className="flex items-center gap-1.5 text-xs text-subtle">
+              <span className="num">
+                {manualCount} {manualCount === 1 ? 'rule' : 'rules'} set manually · after review
+              </span>
+              <StatusBadge status={reviewedOverall(entry)} size="sm" />
             </span>
           )}
           <ReviewBadge status={review.status} />
