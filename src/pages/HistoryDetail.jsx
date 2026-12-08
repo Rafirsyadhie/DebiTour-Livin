@@ -8,7 +8,7 @@ import { EmptyState, PageHeader } from '../components/common/ui.jsx';
 import { useToast } from '../components/common/Toast.jsx';
 import { ResultView } from '../components/results/ResultView.jsx';
 import { ReviewPanel } from '../components/history/ReviewPanel.jsx';
-import { applyReviewUpdate, REVIEW_LABEL, reviewOf } from '../utils/review.js';
+import { applyFindingVerdict, applyReviewUpdate, FINDING_VERDICT_LABEL, REVIEW_LABEL, reviewOf } from '../utils/review.js';
 import { formatDateTime } from '../utils/format.js';
 
 function BackLink() {
@@ -85,6 +85,15 @@ export default function HistoryDetail() {
       />
       <ResultView
         entry={entry}
+        findingReview={{
+          verdicts: reviewOf(entry).findings,
+          onSave: (finding, rule, { verdict, note }) => {
+            updateHistory(entry.id, (e) =>
+              applyFindingVerdict(e, { findingId: finding.id, findingTitle: `${rule.ruleName}: ${finding.title}`, verdict, note, author: app.profileName }),
+            );
+            toast(`Finding marked ${FINDING_VERDICT_LABEL[verdict]}.`);
+          },
+        }}
         onCheckAgain={() => navigate('/checker', { state: { text: entry.text, autoRun: true } })}
         checkAgainDisabled={!entry.text}
         checkAgainTitle={entry.text ? 'Check this text again with the current rules' : 'The full text was not stored, so it cannot be checked again'}

@@ -2,6 +2,7 @@ import { ChevronDown, CircleCheck, CircleMinus, Info, ScanText, Tag } from 'luci
 import { STATUS } from '../../engine/constants.js';
 import { SeverityTag, StatusBadge } from '../common/ui.jsx';
 import { plural } from '../../utils/textUtils.js';
+import { FindingVerdict } from './FindingVerdict.jsx';
 
 function Location({ finding }) {
   const [first, ...rest] = finding.occurrences;
@@ -21,7 +22,7 @@ function Location({ finding }) {
   );
 }
 
-function FindingItem({ finding: f, active, canLocate, onLocate }) {
+function FindingItem({ finding: f, active, canLocate, onLocate, review }) {
   const issue = f.severity === 'ISSUE';
   return (
     <li
@@ -81,11 +82,12 @@ function FindingItem({ finding: f, active, canLocate, onLocate }) {
           </>
         )}
       </dl>
+      {review && <FindingVerdict current={review.verdicts[f.id]} onSave={(v) => review.onSave(f, v)} />}
     </li>
   );
 }
 
-export function RuleResultCard({ result: r, expanded, onToggle, activeId, canLocate, onLocate }) {
+export function RuleResultCard({ result: r, expanded, onToggle, activeId, canLocate, onLocate, findingReview }) {
   const panelId = `rule-panel-${r.ruleId}`;
   const count = r.findings.length;
   const triggerWords = [...new Set((r.applicability?.triggers || []).map((t) => t.keyword.toLowerCase()))];
@@ -142,7 +144,14 @@ export function RuleResultCard({ result: r, expanded, onToggle, activeId, canLoc
           {count > 0 && (
             <ul className="mt-3 space-y-3">
               {r.findings.map((f) => (
-                <FindingItem key={f.id} finding={f} active={activeId === f.id} canLocate={canLocate} onLocate={onLocate} />
+                <FindingItem
+                  key={f.id}
+                  finding={f}
+                  active={activeId === f.id}
+                  canLocate={canLocate}
+                  onLocate={onLocate}
+                  review={findingReview && { verdicts: findingReview.verdicts, onSave: (finding, v) => findingReview.onSave(finding, r, v) }}
+                />
               ))}
             </ul>
           )}

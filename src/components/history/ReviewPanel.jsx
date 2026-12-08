@@ -4,13 +4,15 @@ import { Button } from '../common/Button.jsx';
 import { Field, Segmented, TextArea } from '../common/Fields.jsx';
 import { Panel } from '../common/ui.jsx';
 import { formatDateTime } from '../../utils/format.js';
-import { MAX_NOTE_LENGTH, REVIEW_LABEL, REVIEW_ORDER, reviewOf, validateReviewUpdate } from '../../utils/review.js';
+import { findingProgress, MAX_NOTE_LENGTH, REVIEW_LABEL, REVIEW_ORDER, reviewOf, validateReviewUpdate } from '../../utils/review.js';
+import { VerdictBadge } from '../results/FindingVerdict.jsx';
 import { REVIEW_META, ReviewBadge } from './ReviewBadge.jsx';
 
 const OPTIONS = REVIEW_ORDER.map((value) => ({ value, label: REVIEW_LABEL[value], icon: REVIEW_META[value].icon }));
 
 function LogItem({ item }) {
-  const changed = item.from !== item.to;
+  const finding = item.type === 'finding';
+  const changed = !finding && item.from !== item.to;
   return (
     <li className="py-3 first:pt-0 last:pb-0">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
@@ -20,6 +22,12 @@ function LogItem({ item }) {
           {formatDateTime(item.at)}
         </time>
       </p>
+      {finding && (
+        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-ink">
+          <VerdictBadge verdict={item.verdict} />
+          <span className="min-w-0">{item.findingTitle || item.findingId}</span>
+        </p>
+      )}
       {changed && (
         <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
           <ReviewBadge status={item.from} size="sm" />
@@ -35,6 +43,7 @@ function LogItem({ item }) {
 /** Reviewer decision and follow-up notes for one stored check. */
 export function ReviewPanel({ entry, author, onSave }) {
   const review = reviewOf(entry);
+  const progress = findingProgress(entry);
   const [status, setStatus] = useState(review.status);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -53,7 +62,17 @@ export function ReviewPanel({ entry, author, onSave }) {
     <Panel
       title="Manual review"
       description="Record your decision after checking the content yourself. The engine result below stays as it was."
-      actions={<ReviewBadge status={review.status} />}
+      actions={
+        <>
+          {progress.total > 0 && (
+            <span className="num text-xs text-subtle">
+              {progress.assessed} of {progress.total} findings assessed
+              {progress.falsePositive > 0 && ` · ${progress.falsePositive} false positive`}
+            </span>
+          )}
+          <ReviewBadge status={review.status} />
+        </>
+      }
       className="mb-6"
       bodyClassName="grid gap-6 p-5 lg:grid-cols-2"
     >

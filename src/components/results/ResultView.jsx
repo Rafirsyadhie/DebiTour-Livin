@@ -23,9 +23,11 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
 /**
  * Full result: overall status, summary, highlighted text and rule-by-rule
  * results. Shared by the Content Checker and the Check History detail page.
- * Remount it (key) when the entry changes.
+ * Remount it (key) when the entry changes. Pass findingReview
+ * ({ verdicts, onSave(finding, rule, { verdict, note }) }) to let the reviewer
+ * assess each finding.
  */
-export function ResultView({ entry, text = entry.text, onCheckAgain, checkAgainDisabled, checkAgainTitle }) {
+export function ResultView({ entry, text = entry.text, onCheckAgain, checkAgainDisabled, checkAgainTitle, findingReview }) {
   const rules = useMemo(
     () => [...entry.ruleResults].sort((a, b) => ORDER[a.status] - ORDER[b.status] || STATUS_RANK[b.severity] - STATUS_RANK[a.severity]),
     [entry.ruleResults],
@@ -146,6 +148,7 @@ export function ResultView({ entry, text = entry.text, onCheckAgain, checkAgainD
                 activeId={focus.id}
                 canLocate={Boolean(text)}
                 onLocate={locateInText}
+                findingReview={findingReview}
               />
             ))}
             {!visible.length && <p className="rounded-xl border border-dashed border-line-strong px-4 py-8 text-center text-sm text-subtle">No rule has this status.</p>}

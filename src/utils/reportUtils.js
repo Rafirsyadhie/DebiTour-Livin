@@ -3,7 +3,19 @@
 
 import { STATUS } from '../engine/constants.js';
 import { formatDateTime } from './format.js';
-import { REVIEW_LABEL, reviewOf } from './review.js';
+import { FINDING_VERDICT_LABEL, REVIEW_LABEL, reviewOf } from './review.js';
+
+// One line per log item: a status change, a note, or a verdict on a finding.
+function logHeadline(item) {
+  if (item.type === 'finding') return `${FINDING_VERDICT_LABEL[item.verdict]}: ${item.findingTitle || item.findingId}`;
+  return item.from !== item.to ? `${REVIEW_LABEL[item.from]} -> ${REVIEW_LABEL[item.to]}` : '';
+}
+
+function verdictText(review, finding) {
+  const v = review.findings[finding.id];
+  if (!v) return '';
+  return `${FINDING_VERDICT_LABEL[v.verdict]} (${v.author})${v.note ? ` - ${v.note}` : ''}`;
+}
 
 const STATUS_TEXT = { [STATUS.PASS]: 'PASS', [STATUS.WARNING]: 'WARNING', [STATUS.ISSUE]: 'ISSUE', [STATUS.NA]: 'N/A' };
 export const REVIEW_NOTE =
@@ -41,13 +53,14 @@ export function buildTextReport(entry, text = entry.text) {
   out.push('');
   out.push(`Note: ${REVIEW_NOTE}`);
   out.push('');
-  const { log } = reviewOf(entry);
+  const review = reviewOf(entry);
+  const { log } = review;
   if (log.length) {
     out.push('REVIEW LOG');
     out.push('-'.repeat(10));
     for (const item of log) {
-      const change = item.from !== item.to ? ` · ${REVIEW_LABEL[item.from]} -> ${REVIEW_LABEL[item.to]}` : '';
-      out.push(`${formatDateTime(item.at)} · ${item.author}${change}`);
+      const headline = logHeadline(item);
+      out.push(`${formatDateTime(item.at)} · ${item.author}${headline ? ` · ${headline}` : ''}`);
       if (item.note) out.push(`  ${item.note.replace(/\n/g, '\n  ')}`);
     }
     out.push('');
@@ -67,6 +80,8 @@ export function buildTextReport(entry, text = entry.text) {
       if (f.location) out.push(`     Location  : ${locationText(f)}`);
       out.push(`     Reason    : ${f.reason}`);
       if (f.suggestion) out.push(`     Suggestion: ${f.suggestion}`);
+      const verdict = verdictText(review, f);
+      if (verdict) out.push(`     Reviewer  : ${verdict}`);
     });
   }
   if (text) {
@@ -224,12 +239,13 @@ export async function downloadPdfReport(entry, text = entry.text) {
   write(REVIEW_NOTE, { size: 9, style: 'italic', color: COLORS.muted, gap: 6 });
   rule();
 
-  const reviewLog = reviewOf(entry).log;
+  const review = reviewOf(entry);
+  const reviewLog = review.log;
   if (reviewLog.length) {
     write('Review log', { size: 12, style: 'bold', color: COLORS.navy, gap: 6 });
     for (const item of reviewLog) {
-      const change = item.from !== item.to ? `  ${REVIEW_LABEL[item.from]} -> ${REVIEW_LABEL[item.to]}` : '';
-      write(`${formatDateTime(item.at)} - ${item.author}${change}`, { size: 9.5, style: 'bold', gap: 1 });
+      const headline = logHeadline(item);
+      write(`${formatDateTime(item.at)} - ${item.author}${headline ? `  ${headline}` : ''}`, { size: 9.5, style: 'bold', gap: 1 });
       if (item.note) write(item.note, { size: 9.5, indent: 12, gap: 6 });
       else y += 4;
     }
@@ -261,6 +277,8 @@ export async function downloadPdfReport(entry, text = entry.text) {
       if (f.location) write(`Location: ${locationText(f)}`, { size: 9.5, indent: 84, gap: 1 });
       write(`Reason: ${f.reason}`, { size: 9.5, indent: 84, gap: 1 });
       if (f.suggestion) write(`Suggestion: ${f.suggestion}`, { size: 9.5, indent: 84, color: COLORS.navy, gap: 1 });
+      const verdict = verdictText(review, f);
+      if (verdict) write(`Reviewer: ${verdict}`, { size: 9.5, style: 'bold', indent: 84, gap: 1 });
       y += 6;
     });
     y += 4;
