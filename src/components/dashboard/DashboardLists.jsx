@@ -1,7 +1,13 @@
 import { Link } from 'react-router';
-import { ChevronRight, FileImage, ListChecks, ScanText, SlidersHorizontal, Type } from 'lucide-react';
+import { ChevronRight, FileImage, FileText, ListChecks, ScanText, SlidersHorizontal, Type } from 'lucide-react';
 import { Panel, StatusBadge } from '../common/ui.jsx';
 import { relativeTime } from '../../utils/format.js';
+
+const INPUT_TYPES = {
+  text: { icon: Type, label: 'Text' },
+  image: { icon: FileImage, label: 'Image' },
+  pdf: { icon: FileText, label: 'PDF' },
+};
 
 export function RecentActivity({ history }) {
   const recent = history.slice(0, 6);
@@ -18,7 +24,7 @@ export function RecentActivity({ history }) {
     >
       <ul className="divide-y divide-line">
         {recent.map((h) => {
-          const TypeIcon = h.inputType === 'image' ? FileImage : Type;
+          const { icon: TypeIcon, label: typeLabel } = INPUT_TYPES[h.inputType] || INPUT_TYPES.text;
           return (
             <li key={h.id}>
               <Link to={`/history/${h.id}`} className="group flex items-center gap-4 px-5 py-3.5 hover:bg-navy-50/60">
@@ -31,7 +37,7 @@ export function RecentActivity({ history }) {
                     <span aria-hidden="true">·</span>
                     <span className="inline-flex items-center gap-1">
                       <TypeIcon className="size-3.5" aria-hidden="true" />
-                      {h.inputType === 'image' ? 'Image' : 'Text'}
+                      {typeLabel}
                     </span>
                     {h.sample && (
                       <>
@@ -59,7 +65,7 @@ export function QuickActions({ rules, detection }) {
     0,
   );
   const items = [
-    { to: '/checker', icon: ScanText, title: 'Check new content', detail: 'Paste copy or upload an image' },
+    { to: '/checker', icon: ScanText, title: 'Check new content', detail: 'Paste copy, or upload an image or PDF' },
     { to: '/rules', icon: ListChecks, title: 'Manage rules', detail: `${activeRules} of ${rules.length} rules active` },
     { to: '/detection', icon: SlidersHorizontal, title: 'Detection settings', detail: `${dictTotal} active words, phrases and symbols` },
   ];

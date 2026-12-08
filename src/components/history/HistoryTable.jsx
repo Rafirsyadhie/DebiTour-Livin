@@ -1,16 +1,21 @@
 import { Link } from 'react-router';
-import { Eye, ImageIcon, Trash2, Type } from 'lucide-react';
+import { Eye, FileText, ImageIcon, Trash2, Type } from 'lucide-react';
 import { IconButton } from '../common/Button.jsx';
 import { StatusBadge } from '../common/ui.jsx';
 import { formatDate, formatDateTime, formatTime } from '../../utils/format.js';
 
+const INPUT_TYPES = {
+  text: { icon: Type, label: 'Text' },
+  image: { icon: ImageIcon, label: 'Image' },
+  pdf: { icon: FileText, label: 'PDF' },
+};
+
 function InputType({ entry }) {
-  const image = entry.inputType === 'image';
-  const Icon = image ? ImageIcon : Type;
+  const { icon: Icon, label } = INPUT_TYPES[entry.inputType] || INPUT_TYPES.text;
   return (
     <span className="inline-flex items-center gap-1.5 text-ink-2">
       <Icon className="size-4 text-subtle" aria-hidden="true" />
-      {image ? 'Image' : 'Text'}
+      {label}
     </span>
   );
 }

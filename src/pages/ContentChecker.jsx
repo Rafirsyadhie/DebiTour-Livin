@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { Eraser, ImageIcon, ScanSearch, TriangleAlert, Type } from 'lucide-react';
+import { Eraser, FileText, ImageIcon, ScanSearch, TriangleAlert, Type } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
 import { useContentAnalysis } from '../hooks/useContentAnalysis.js';
 import { useImageOcr } from '../hooks/useImageOcr.js';
+import { usePdfText } from '../hooks/usePdfText.js';
 import { MAX_CONTENT_LENGTH } from '../engine/constants.js';
 import { PageHeader, Tabs } from '../components/common/ui.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { useToast } from '../components/common/Toast.jsx';
 import { TextInputPanel } from '../components/checker/TextInputPanel.jsx';
 import { ImageInputPanel } from '../components/checker/ImageInputPanel.jsx';
+import { PdfInputPanel } from '../components/checker/PdfInputPanel.jsx';
 import { AnalysisProgress } from '../components/checker/AnalysisProgress.jsx';
 import { ResultView } from '../components/results/ResultView.jsx';
 
@@ -27,7 +29,11 @@ const readSession = () => {
 const TABS = [
   { id: 'text', label: 'Text', icon: Type },
   { id: 'image', label: 'Image', icon: ImageIcon },
+  { id: 'pdf', label: 'PDF', icon: FileText },
 ];
+
+// Where the editable extracted text lives for each file input.
+const FILE_TEXT_ID = { image: 'ocr-text', pdf: 'pdf-text' };
 
 export default function ContentChecker() {
   const { rules, detection, history, app } = useAppData();
@@ -44,14 +50,16 @@ export default function ContentChecker() {
     const entry = session.lastId && history.find((h) => h.id === session.lastId);
     return entry ? { entry, text: entry.text ?? session.lastText ?? null } : null;
   });
-  const image = useImageOcr({ minConfidence: detection.parameters?.ocrMinConfidence ?? 60 });
+  const minConfidence = detection.parameters?.ocrMinConfidence ?? 60;
+  const image = useImageOcr({ minConfidence });
+  const pdf = usePdfText({ minConfidence });
   const { stage, running, error: analysisError, run } = useContentAnalysis();
   const textareaRef = useRef(null);
   const resultsRef = useRef(null);
   const autoRan = useRef(false);
 
   const activeCount = rules.filter((r) => r.active !== false).length;
-  const ocrBusy = image.ocr.status === 'running';
+  const ocrBusy = image.ocr.status === 'running' || pdf.pdf.status === 'running';
   const storeText = app.storeFullText !== false;
 
   useEffect(() => {
@@ -77,8 +85,9 @@ export default function ContentChecker() {
       return;
     }
     if (!content.trim()) {
-      setInputError(inputType === 'image' ? 'There is no text to check. Type the text shown in the image.' : 'Enter or paste some content first.');
-      (inputType === 'image' ? document.getElementById('ocr-text') : textareaRef.current)?.focus();
+      const fileId = FILE_TEXT_ID[inputType];
+      setInputError(fileId ? `There is no text to check. Type the text shown in the ${inputType === 'pdf' ? 'PDF' : 'image'}.` : 'Enter or paste some content first.');
+      (fileId ? document.getElementById(fileId) : textareaRef.current)?.focus();
       return;
     }
     if (content.length > MAX_CONTENT_LENGTH) {
@@ -110,6 +119,18 @@ export default function ContentChecker() {
       execute({ content: image.ocr.text, inputType: 'image', fileName: image.file.name, ocrConfidence: image.ocr.confidence ?? undefined });
       return;
     }
+    if (source === 'pdf') {
+      if (!pdf.file) {
+        setInputError('Upload a PDF first.');
+        return;
+      }
+      if (pdf.pdf.status === 'error') {
+        setInputError('Text could not be extracted from this PDF. Try again or use another file.');
+        return;
+      }
+      execute({ content: pdf.pdf.text, inputType: 'pdf', fileName: pdf.file.name, ocrConfidence: pdf.pdf.confidence ?? undefined });
+      return;
+    }
     execute({ content: text, inputType: 'text' });
   };
 
@@ -117,7 +138,7 @@ export default function ContentChecker() {
   // cleared in the meantime it re-checks the text behind the result shown.
   const checkAgain = () => {
     const { entry } = current;
-    const live = entry.inputType === 'image' ? image.ocr.text : text;
+    const live = { image: image.ocr.text, pdf: pdf.pdf.text }[entry.inputType] ?? text;
     if (live.trim()) checkInput(entry.inputType);
     else if (current.text) execute({ content: current.text, inputType: entry.inputType, fileName: entry.fileName, ocrConfidence: entry.ocrConfidence });
   };
@@ -132,10 +153,11 @@ export default function ContentChecker() {
   }, []);
 
   // Empties both inputs and the result on screen; the saved check stays in history.
-  const hasSomethingToClear = Boolean(text || image.file || current || inputError);
+  const hasSomethingToClear = Boolean(text || image.file || pdf.file || current || inputError);
   const clearAll = () => {
     setText('');
     if (image.file) image.remove();
+    if (pdf.file) pdf.remove();
     setCurrent(null);
     setInputError('');
     (tab === 'text' ? textareaRef.current : null)?.focus();
@@ -150,7 +172,7 @@ export default function ContentChecker() {
     <>
       <PageHeader
         title="Content Checker"
-        description="Check marketing copy or a campaign image against the active compliance rules. Everything is analysed in this browser and nothing is sent to a server."
+        description="Check marketing copy, a campaign image or a PDF against the active compliance rules. Everything is analysed in this browser and nothing is sent to a server."
       />
 
       {!activeCount && (
@@ -194,7 +216,7 @@ export default function ContentChecker() {
               error={inputError}
               textareaRef={textareaRef}
             />
-          ) : (
+          ) : tab === 'image' ? (
             <ImageInputPanel
               image={{
                 ...image,
@@ -212,7 +234,28 @@ export default function ContentChecker() {
                 },
               }}
               disabled={running}
-              minConfidence={detection.parameters?.ocrMinConfidence ?? 60}
+              minConfidence={minConfidence}
+              error={inputError}
+            />
+          ) : (
+            <PdfInputPanel
+              doc={{
+                ...pdf,
+                selectFile: (f) => {
+                  setInputError('');
+                  return pdf.selectFile(f);
+                },
+                setText: (v) => {
+                  pdf.setText(v);
+                  if (inputError) setInputError('');
+                },
+                remove: () => {
+                  pdf.remove();
+                  setInputError('');
+                },
+              }}
+              disabled={running}
+              minConfidence={minConfidence}
               error={inputError}
             />
           )}

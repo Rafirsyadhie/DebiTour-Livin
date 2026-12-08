@@ -14,14 +14,14 @@ npm run preview    # menjalankan hasil build
 npm test           # unit test engine dan utilitas (node:test)
 ```
 
-`npm run dev` dan `npm run build` otomatis menyalin file OCR (worker, WASM, data bahasa Indonesia dan Inggris) dari `node_modules` ke `public/tesseract/`. Folder itu tidak di-commit. Jika OCR gagal memuat engine, jalankan `npm run copy-ocr`.
+`npm run dev` dan `npm run build` otomatis menyalin file OCR (worker, WASM, data bahasa Indonesia dan Inggris) ke `public/tesseract/` dan file pembaca PDF (CMap, font standar, decoder gambar) ke `public/pdfjs/` dari `node_modules`. Kedua folder itu tidak di-commit. Jika OCR atau pembaca PDF gagal dimuat, jalankan `npm run copy-ocr`.
 
 ## Fitur
 
 | Halaman | Isi |
 | --- | --- |
 | Dashboard | Total pemeriksaan, jumlah PASS/WARNING/ISSUE, compliance rate, grafik aktivitas 7/14/30 hari, distribusi status, aktivitas terbaru, rule yang paling sering gagal. |
-| Content Checker | Tab Text (paste, upload .txt, contoh konten, hitung karakter dan kata) dan tab Image (drag-drop atau paste screenshot, OCR di browser, hasil OCR bisa diedit dan dikembalikan ke aslinya). Hasil: status keseluruhan, ringkasan, teks dengan highlight yang terhubung ke temuan, hasil per rule, Copy Report, Download Report (PDF). |
+| Content Checker | Tab Text (paste, upload .txt, contoh konten, hitung karakter dan kata) tab Image (drag-drop atau paste screenshot, OCR di browser, hasil OCR bisa diedit dan dikembalikan ke aslinya), dan tab PDF (maksimal 20 MB dan 30 halaman; teks diambil dari text layer PDF, halaman tanpa teks dibaca dengan OCR, ada tombol untuk membaca semua halaman dengan OCR). Hasil: status keseluruhan, ringkasan, teks dengan highlight yang terhubung ke temuan, hasil per rule, Copy Report, Download Report (PDF). |
 | Rule Management | CRUD rule, pencarian, filter kategori dan status, aktif/nonaktif, validasi form, penguji pola regex. |
 | Detection Settings | Lima kamus (Forbidden Words, Forbidden Phrases, Forbidden Symbols, Context Keywords, Allowed Words) dan parameter deteksi. Ada penguji untuk melihat kata mana yang cocok. |
 | Check History | Pencarian, filter status, jenis input, dan rentang tanggal, detail hasil, hapus satu atau semua. |
@@ -36,8 +36,8 @@ src/
   engine/       Detection engine rule-based (tanpa React), plus unit test
   data/         Rule bawaan, kamus bawaan, contoh konten
   context/      AppDataContext: state global yang disimpan di LocalStorage
-  hooks/        useLocalStorage, useContentAnalysis, useImageOcr
-  utils/        Teks, format tanggal, storage dan konfigurasi, OCR, laporan, highlight
+  hooks/        useLocalStorage, useContentAnalysis, useFileText (useImageOcr, usePdfText)
+  utils/        Teks, format tanggal, storage dan konfigurasi, OCR, pembacaan PDF, laporan, highlight
   components/   common, layout, dashboard, rules, detection, checker, results, history, settings
   pages/        Satu file per halaman (dimuat lazy)
 scripts/        copy-ocr-assets.js
@@ -78,12 +78,12 @@ Untuk logika yang tidak bisa dinyatakan dengan kata kunci atau regex, tambahkan 
 ## Data dan privasi
 
 - Data disimpan di LocalStorage browser dengan prefix `mcc:` (`mcc:rules`, `mcc:detection`, `mcc:history`, `mcc:app`). Data tidak berpindah antar browser kecuali lewat ekspor/impor konfigurasi.
-- Gambar dibaca oleh Tesseract.js di browser. File OCR disajikan dari aplikasi sendiri, bukan dari CDN.
+- Gambar dibaca oleh Tesseract.js dan PDF oleh PDF.js, keduanya di browser. File OCR dan PDF.js disajikan dari aplikasi sendiri, bukan dari CDN.
 - Settings > Privacy: matikan "Store full text in history" agar riwayat hanya menyimpan pratinjau 160 karakter dan temuan. Teks lengkap yang sudah tersimpan bisa dihapus.
 - Jika penyimpanan penuh, riwayat terlama dihapus lebih dulu.
 
 ## Batasan
 
 - Engine berbasis aturan dan kamus. Engine tidak memahami makna kalimat, sehingga klaim yang ditulis dengan kata lain bisa lolos. Tambahkan variasinya ke kamus bila ditemukan.
-- Akurasi OCR bergantung pada kualitas gambar. Sebelum dibaca, gambar diperbesar, dinaikkan kontrasnya, dibalik jika teksnya terang di latar gelap, lalu dibaca juga sebagai gambar hitam-putih untuk latar yang ramai. Kata dengan confidence rendah yang berupa simbol (tekstur latar yang terbaca sebagai huruf) dibuang. Pada uji dengan gambar promosi sintetis, akurasi karakter 98–100% untuk teks di atas latar polos, gradasi, atau foto gelap; teks yang tertimpa highlight seterang hurufnya masih sekitar 74%. Periksa dan perbaiki teks hasil OCR sebelum menjalankan pemeriksaan; aplikasi memberi peringatan jika confidence di bawah batas (default 60%).
+- Akurasi OCR bergantung pada kualitas gambar. Sebelum dibaca, gambar diperbesar, dinaikkan kontrasnya, dibalik jika teksnya terang di latar gelap, lalu dibaca juga sebagai gambar hitam-putih untuk latar yang ramai. Kata dengan confidence rendah yang berupa simbol (tekstur latar yang terbaca sebagai huruf) dibuang. Pada uji dengan gambar promosi sintetis, akurasi karakter 98–100% untuk teks di atas latar polos, gradasi, atau foto gelap; teks yang tertimpa highlight seterang hurufnya masih sekitar 74%. Teks yang menjadi bagian dari gambar di dalam PDF tidak ada di text layer; gunakan "Read all pages with OCR" jika ada yang hilang. Periksa dan perbaiki teks hasil OCR sebelum menjalankan pemeriksaan; aplikasi memberi peringatan jika confidence di bawah batas (default 60%).
 - Riwayat hanya ada di browser yang dipakai dan hilang jika data browser dibersihkan.

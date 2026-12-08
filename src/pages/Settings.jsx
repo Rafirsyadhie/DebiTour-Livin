@@ -134,7 +134,7 @@ export default function Settings() {
             <Info label="Detection engine">
               {ENGINE_KIND} · v{ENGINE_VERSION}
             </Info>
-            <Info label="Image text recognition">Tesseract.js OCR in the browser (Indonesian, English), with image enhancement</Info>
+            <Info label="Image and PDF text">Tesseract.js OCR (Indonesian, English) with image enhancement; PDF text layer read with PDF.js. Both run in the browser</Info>
             <Info label="Rules">
               <span className="num">
                 {activeRules} active of {rules.length}

@@ -9,8 +9,8 @@ export const REVIEW_NOTE =
   'This result is an initial screening by a rule-based engine. Final approval still requires validation by a reviewer or the Compliance team.';
 
 export function inputLabel(entry) {
-  if (entry.inputType !== 'image') return 'Text';
-  const parts = ['Image (OCR)'];
+  if (entry.inputType !== 'image' && entry.inputType !== 'pdf') return 'Text';
+  const parts = [entry.inputType === 'pdf' ? 'PDF' : 'Image (OCR)'];
   if (entry.fileName) parts.push(entry.fileName);
   if (typeof entry.ocrConfidence === 'number') parts.push(`confidence ${entry.ocrConfidence}%`);
   return parts.join(' · ');

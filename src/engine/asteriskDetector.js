@@ -113,8 +113,8 @@ export function asteriskUsage(ctx, rule) {
   }
 
   notes.push(
-    ctx.inputType === 'image'
-      ? 'Keterbacaan tanda asterisk dan keterangannya (ukuran huruf, kontras, posisi) tidak dapat dinilai dari teks OCR. Periksa tampilan visual secara manual.'
+    ctx.inputType === 'image' || ctx.inputType === 'pdf'
+      ? `Keterbacaan tanda asterisk dan keterangannya (ukuran huruf, kontras, posisi) tidak dapat dinilai dari teks ${ctx.inputType === 'pdf' ? 'yang diambil dari PDF' : 'OCR'}. Periksa tampilan visual secara manual.`
       : 'Pastikan tanda asterisk dan keterangannya tampil dengan ukuran huruf dan kontras yang mudah dibaca pada materi akhir.',
   );
 

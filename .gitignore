@@ -4,8 +4,9 @@ dist/
 .DS_Store
 Thumbs.db
 
-# OCR runtime files copied from node_modules by scripts/copy-ocr-assets.js
+# OCR and PDF runtime files copied from node_modules by scripts/copy-ocr-assets.js
 public/tesseract/
+public/pdfjs/
 
 # Local agent tooling
 .claude/

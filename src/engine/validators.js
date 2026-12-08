@@ -40,6 +40,8 @@ function languageCommunication(ctx, rule) {
   if (ctx.params.detectAbbreviations !== false) findings.push(...detectAbbreviations(ctx.text, ctx));
   if (ctx.inputType === 'image') {
     notes.push('Kejelasan visual huruf, diagram, dan simbol pada gambar tidak dinilai: OCR hanya membaca teks. Periksa tampilan visual secara manual.');
+  } else if (ctx.inputType === 'pdf') {
+    notes.push('Kejelasan visual huruf, diagram, dan simbol pada PDF tidak dinilai: hanya teksnya yang dibaca. Periksa tampilan visual secara manual.');
   }
   return {
     findings,

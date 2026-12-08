@@ -119,6 +119,7 @@ export default function CheckHistory() {
                       <option value="all">All inputs</option>
                       <option value="text">Text</option>
                       <option value="image">Image</option>
+                      <option value="pdf">PDF</option>
                     </Select>
                   )}
                 </FilterField>

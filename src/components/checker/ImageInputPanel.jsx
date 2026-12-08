@@ -1,75 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CircleAlert, ImageUp, RefreshCw, RotateCcw, ScanText, TriangleAlert, Trash2 } from 'lucide-react';
 import { ACCEPTED_EXTENSIONS, OCR_VARIANT_LABEL } from '../../utils/ocrUtils.js';
 import { formatBytes } from '../../utils/format.js';
 import { Button } from '../common/Button.jsx';
-
-function ProgressBar({ value, label }) {
-  const determinate = value > 0;
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={determinate ? Math.round(value * 100) : undefined}
-      className="h-2 overflow-hidden rounded-full bg-navy-50"
-    >
-      {determinate ? (
-        <div className="h-full rounded-full bg-navy-800 transition-[width] duration-300 ease-out" style={{ width: `${Math.max(4, value * 100)}%` }} />
-      ) : (
-        <div className="h-full w-2/5 animate-indeterminate rounded-full bg-navy-600" />
-      )}
-    </div>
-  );
-}
-
-function Dropzone({ onFile, error }) {
-  const inputRef = useRef(null);
-  const [dragging, setDragging] = useState(false);
-  return (
-    <div
-      onDragEnter={(e) => {
-        e.preventDefault();
-        setDragging(true);
-      }}
-      onDragOver={(e) => e.preventDefault()}
-      onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false);
-      }}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragging(false);
-        onFile(e.dataTransfer.files?.[0]);
-      }}
-      className={`flex min-h-72 flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-150 sm:min-h-80 ${
-        dragging ? 'border-navy-600 bg-navy-50' : error ? 'border-issue-line bg-issue-bg/40' : 'border-line-strong bg-canvas/50 hover:border-navy-200 hover:bg-navy-50/50'
-      }`}
-    >
-      <span className="mb-4 flex size-12 items-center justify-center rounded-xl bg-navy-50 text-navy-800">
-        <ImageUp className="size-6" aria-hidden="true" />
-      </span>
-      <p className="text-[15px] font-semibold text-ink">{dragging ? 'Drop the image to read its text' : 'Drag an image here, or browse'}</p>
-      <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">
-        JPG, JPEG, PNG or WEBP up to 10 MB. You can also paste a screenshot with Ctrl+V. Text is read in this browser; the image is not uploaded.
-      </p>
-      <Button variant="secondary" className="mt-5" onClick={() => inputRef.current?.click()}>
-        Browse files
-      </Button>
-      <input
-        ref={inputRef}
-        type="file"
-        accept={ACCEPTED_EXTENSIONS}
-        className="hidden"
-        aria-label="Choose an image"
-        onChange={(e) => {
-          onFile(e.target.files?.[0]);
-          e.target.value = '';
-        }}
-      />
-    </div>
-  );
-}
+import { Dropzone, ProgressBar } from './FileDrop.jsx';
 
 export function ImageInputPanel({ image, disabled, minConfidence, error: checkError }) {
   const { file, previewUrl, ocr, selectFile, remove, retry, setText, restore } = image;
@@ -98,7 +32,16 @@ export function ImageInputPanel({ image, disabled, minConfidence, error: checkEr
   if (!file) {
     return (
       <div>
-        <Dropzone onFile={onFile} error={checkError || fileError} />
+        <Dropzone
+          onFile={onFile}
+          error={checkError || fileError}
+          accept={ACCEPTED_EXTENSIONS}
+          icon={ImageUp}
+          title="Drag an image here, or browse"
+          dropTitle="Drop the image to read its text"
+          hint="JPG, JPEG, PNG or WEBP up to 10 MB. You can also paste a screenshot with Ctrl+V. Text is read in this browser; the image is not uploaded."
+          inputLabel="Choose an image"
+        />
         {(checkError || fileError) && (
           <p role="alert" className="mt-2 flex items-start gap-1.5 text-sm font-medium text-issue-ink">
             <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
