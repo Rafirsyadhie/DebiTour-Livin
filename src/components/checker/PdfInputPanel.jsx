@@ -34,7 +34,7 @@ export function PdfInputPanel({ doc, disabled, minConfidence, error: checkError 
           icon={FileUp}
           title="Drag a PDF here, or browse"
           dropTitle="Drop the PDF to read its text"
-          hint={`PDF up to 20 MB and ${MAX_PDF_PAGES} pages. Text is taken from the PDF itself; pages without text are read with OCR. Everything runs in this browser; the file is not uploaded.`}
+          hint={`Up to 20 MB and ${MAX_PDF_PAGES} pages. Read in this browser, never uploaded.`}
           inputLabel="Choose a PDF"
         />
         {(checkError || fileError) && (
