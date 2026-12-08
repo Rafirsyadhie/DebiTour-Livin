@@ -3,13 +3,15 @@ import { ChevronsLeft, ChevronsRight, X } from 'lucide-react';
 import { NAV_ITEMS, initials } from './navigation.js';
 import { useAppData } from '../../context/AppDataContext.jsx';
 
-/** Internal placeholder mark (not an official brand asset): a check above a yellow bar. */
+/** Mandiri wing, traced from the logo, in source units (1579 x 330). */
+export const WING_PATH =
+  'M0 220L313 42C363 15 463 0 518 60L568 125C613 175 683 160 693 148L898 28C963-5 1053-10 1098 45L1153 110C1193 155 1243 148 1278 133C1333 110 1383 75 1408 65C1443 45 1493 45 1518 75L1579 160L1363 288C1313 312 1253 305 1218 265C1173 205 1133 165 1088 158C1023 155 963 175 928 195L778 300C743 318 693 325 678 300L633 240C593 195 563 180 543 175C503 168 453 165 373 205L188 318C153 335 93 330 58 290Z';
+
 export function AppMark({ className = 'size-9' }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <rect width="32" height="32" rx="7" fill="#fff" />
-      <path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#003D79" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="8" y="24.5" width="16" height="2.5" rx="1.25" fill="#FFB700" />
+      <rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="#003D79" stroke="rgba(255,255,255,0.25)" />
+      <path d={WING_PATH} fill="#FFB700" transform="translate(3 13.3) scale(0.01647)" />
     </svg>
   );
 }
