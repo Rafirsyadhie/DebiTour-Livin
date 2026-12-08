@@ -70,6 +70,11 @@ export function ResultSummary({ entry, text, onCheckAgain, checkAgainDisabled, c
             {meta.label}
           </p>
           <p className="max-w-md text-sm leading-relaxed text-ink">{headline(entry.overallStatus, s)}</p>
+          {entry.manualRuleCount > 0 && (
+            <p className="max-w-md text-xs leading-relaxed text-muted">
+              After review: {plural(entry.manualRuleCount, 'rule')} set manually. Engine result was {statusMeta(entry.engineOverallStatus).label}.
+            </p>
+          )}
         </div>
         <dl className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4 [&>div]:bg-surface">
           <div className="px-4 py-4">

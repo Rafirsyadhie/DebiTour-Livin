@@ -32,7 +32,7 @@ export function ResultView({ entry, text = entry.text, onCheckAgain, checkAgainD
   const rules = useMemo(
     () =>
       entry.ruleResults
-        .map((r) => (manual?.[r.ruleId] ? { ...r, status: manual[r.ruleId].status, engineStatus: r.status } : r))
+        .map((r) => (manual?.[r.ruleId] && !r.engineStatus ? { ...r, status: manual[r.ruleId].status, engineStatus: r.status } : r))
         .sort((a, b) => ORDER[a.status] - ORDER[b.status] || STATUS_RANK[b.severity] - STATUS_RANK[a.severity]),
     [entry.ruleResults, manual],
   );

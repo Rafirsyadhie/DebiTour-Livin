@@ -4,6 +4,7 @@ import { defaultRules } from '../data/defaultRules.js';
 import { defaultDetectionSettings } from '../data/defaultDetectionSettings.js';
 import { DEFAULT_APP_SETTINGS, KEYS, buildSampleHistory, clearAllLocalData, formatCheckId, maxCheckNumber, renumberLegacyIds } from '../utils/storage.js';
 import { SEED_VERSION, migrateDetection, migrateRules, nextRuleId } from '../data/seedMigrations.js';
+import { reviewedEntry } from '../utils/review.js';
 
 const AppDataContext = createContext(null);
 
@@ -13,6 +14,8 @@ export function AppDataProvider({ children }) {
   const [rules, setRules, rulesError] = useLocalStorage(KEYS.rules, defaultRules);
   const [detection, setDetection, detectionError] = useLocalStorage(KEYS.detection, defaultDetectionSettings);
   const [history, setHistory, historyError] = useLocalStorage(KEYS.history, buildSampleHistory);
+  // What the app shows and counts: every check with its manual rule statuses applied.
+  const reviewedHistory = useMemo(() => history.map(reviewedEntry), [history]);
   const [storedApp, setApp] = useLocalStorage(KEYS.app, DEFAULT_APP_SETTINGS);
   const app = useMemo(() => ({ ...DEFAULT_APP_SETTINGS, ...storedApp }), [storedApp]);
 
@@ -128,7 +131,7 @@ export function AppDataProvider({ children }) {
     () => ({
       rules,
       detection,
-      history,
+      history: reviewedHistory,
       app,
       storageError: rulesError || detectionError || historyError,
       addRule,
@@ -151,7 +154,7 @@ export function AppDataProvider({ children }) {
       clearLocalData,
     }),
     [
-      rules, detection, history, app, rulesError, detectionError, historyError,
+      rules, detection, reviewedHistory, app, rulesError, detectionError, historyError,
       addRule, updateRule, deleteRule, resetRules, saveDictionaryEntry, deleteDictionaryEntry, updateParameters,
       resetDetection, addHistory, nextCheckId, deleteHistory, updateHistory, clearHistory, clearSampleHistory, stripHistoryText, updateApp, importConfiguration,
       clearLocalData,

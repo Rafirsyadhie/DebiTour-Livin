@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router';
 import { FileText, ImageIcon, Trash2, Type } from 'lucide-react';
 import { IconButton } from '../common/Button.jsx';
 import { StatusBadge } from '../common/ui.jsx';
+import { statusMeta } from '../common/status.js';
 import { formatDate, formatDateTime, formatTime } from '../../utils/format.js';
 import { reviewOf } from '../../utils/review.js';
 import { ReviewBadge } from './ReviewBadge.jsx';
@@ -106,6 +107,9 @@ export function HistoryTable({ entries, onDelete }) {
                 </td>
                 <td className="px-3 py-3">
                   <StatusBadge status={h.overallStatus} size="sm" />
+                  {h.engineOverallStatus && h.engineOverallStatus !== h.overallStatus && (
+                    <span className="mt-1 block whitespace-nowrap text-[11px] text-subtle">Engine: {statusMeta(h.engineOverallStatus).label}</span>
+                  )}
                 </td>
                 <td className="px-3 py-3">
                   <ReviewBadge status={reviewOf(h).status} size="sm" />

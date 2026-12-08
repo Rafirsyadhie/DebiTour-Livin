@@ -3,7 +3,7 @@
 
 import { STATUS } from '../engine/constants.js';
 import { formatDateTime } from './format.js';
-import { REVIEW_LABEL, reviewOf, reviewedOverall } from './review.js';
+import { REVIEW_LABEL, reviewOf } from './review.js';
 
 const STATUS_TEXT = { [STATUS.PASS]: 'PASS', [STATUS.WARNING]: 'WARNING', [STATUS.ISSUE]: 'ISSUE', [STATUS.NA]: 'N/A' };
 
@@ -18,7 +18,7 @@ function logHeadline(item) {
 function manualText(review, rule) {
   const m = review.rules[rule.ruleId];
   if (!m) return '';
-  return `Manual: ${STATUS_TEXT[m.status]} (engine ${STATUS_TEXT[rule.status]}) by ${m.author}${m.note ? ` - ${m.note}` : ''}`;
+  return `Manual: ${STATUS_TEXT[m.status]} (engine ${STATUS_TEXT[rule.engineStatus ?? rule.status]}) by ${m.author}${m.note ? ` - ${m.note}` : ''}`;
 }
 export const REVIEW_NOTE =
   'This result is an initial screening by a rule-based engine. Final approval still requires validation by a reviewer or the Compliance team.';
@@ -49,7 +49,7 @@ export function buildTextReport(entry, text = entry.text) {
   out.push(`Engine        : ${entry.engine?.kind || 'Rule-based'} v${entry.engine?.version || '-'}`);
   out.push(`Overall status: ${STATUS_TEXT[entry.overallStatus]}`);
   out.push(`Review status : ${REVIEW_LABEL[reviewOf(entry).status]}`);
-  if (Object.keys(reviewOf(entry).rules).length) out.push(`After review  : ${STATUS_TEXT[reviewedOverall(entry)]}`);
+  if (entry.engineOverallStatus) out.push(`Engine status : ${STATUS_TEXT[entry.engineOverallStatus]} (before manual changes)`);
   out.push('');
   out.push(`Rules checked: ${s.checked} of ${s.total} active · Passed ${s.pass} · Warning ${s.warning} · Issue ${s.issue} · Not applicable ${s.na}`);
   out.push(`Findings: ${s.findings} (${s.issueFindings} issue, ${s.warningFindings} warning)`);
@@ -75,7 +75,7 @@ export function buildTextReport(entry, text = entry.text) {
     const manual = manualText(review, r);
     out.push(`[${STATUS_TEXT[review.rules[r.ruleId]?.status || r.status]}] ${r.ruleId} · ${r.ruleName}`);
     if (manual) out.push(`  ${manual}`);
-    if (r.status === STATUS.NA || r.status === STATUS.PASS) {
+    if ((r.engineStatus ?? r.status) === STATUS.NA || (r.engineStatus ?? r.status) === STATUS.PASS) {
       if (r.summary) out.push(`  ${r.summary}`);
       continue;
     }
@@ -226,7 +226,7 @@ export async function downloadPdfReport(entry, text = entry.text) {
     ['Findings', `${s.findings} (${s.issueFindings} issue, ${s.warningFindings} warning)`],
     ['Engine', `${entry.engine?.kind || 'Rule-based'} v${entry.engine?.version || '-'}`],
     ['Review status', REVIEW_LABEL[reviewOf(entry).status]],
-    ...(Object.keys(reviewOf(entry).rules).length ? [['After review', STATUS_TEXT[reviewedOverall(entry)]]] : []),
+    ...(entry.engineOverallStatus ? [['Engine status', `${STATUS_TEXT[entry.engineOverallStatus]} (before manual changes)`]] : []),
   ];
   for (const [k, v] of meta) {
     ensure(16);
@@ -273,7 +273,7 @@ export async function downloadPdfReport(entry, text = entry.text) {
     y += 22;
     const manual = manualText(review, r);
     if (manual) write(manual, { size: 9.5, style: 'bold', indent: 72, gap: 3 });
-    if (r.status === STATUS.NA || r.status === STATUS.PASS) {
+    if ((r.engineStatus ?? r.status) === STATUS.NA || (r.engineStatus ?? r.status) === STATUS.PASS) {
       if (r.summary) write(r.summary, { size: 9.5, color: COLORS.muted, indent: 72, gap: 8 });
       else y += 4;
       continue;

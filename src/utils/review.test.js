@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { REVIEW_STATUS, applyReviewUpdate, applyRuleStatus, finalRuleStatus, reviewOf, reviewedOverall, reviewedRuleResults, validateReviewUpdate, validateRuleStatus } from './review.js';
+import { REVIEW_STATUS, applyReviewUpdate, applyRuleStatus, finalRuleStatus, reviewOf, reviewedEntry, reviewedOverall, reviewedRuleResults, validateReviewUpdate, validateRuleStatus } from './review.js';
 
 const entry = { id: 'CHK-1', overallStatus: 'ISSUE' };
 
@@ -79,4 +79,18 @@ test('manual statuses change the reviewed overall but never the engine result, a
 
 test('without manual statuses the reviewed overall is the engine overall', () => {
   assert.equal(reviewedOverall(checked), 'ISSUE');
+});
+
+test('the reviewed entry recomputes overall and counts but keeps the engine values', () => {
+  const next = applyRuleStatus(checked, { ruleId: 'RULE-002', status: 'PASS', note: 'OK di halaman 2.' });
+  const shown = reviewedEntry({ ...next, summary: { total: 4, checked: 3, pass: 1, warning: 1, issue: 1, na: 1, findings: 2 } });
+  assert.equal(shown.overallStatus, 'WARNING');
+  assert.equal(shown.engineOverallStatus, 'ISSUE');
+  assert.equal(shown.manualRuleCount, 1);
+  assert.deepEqual([shown.summary.pass, shown.summary.warning, shown.summary.issue, shown.summary.na, shown.summary.findings], [2, 1, 0, 1, 2]);
+  assert.equal(reviewedEntry(shown).overallStatus, 'WARNING', 'applying twice changes nothing');
+  assert.equal(reviewedEntry(checked), checked, 'no manual status: same object');
+  // A further change made on the shown entry still compares against the engine status.
+  const back = applyRuleStatus(shown, { ruleId: 'RULE-002', status: 'ISSUE', note: 'Ternyata tetap kurang.' });
+  assert.equal(reviewOf(back).rules['RULE-002'], undefined);
 });

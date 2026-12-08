@@ -69,12 +69,42 @@ export function finalRuleStatus(entry, rule) {
 /** Rule results with the reviewer's status applied; engineStatus keeps the original. */
 export function reviewedRuleResults(entry) {
   const { rules } = reviewOf(entry);
-  return (entry?.ruleResults || []).map((r) => (rules[r.ruleId] ? { ...r, status: rules[r.ruleId].status, engineStatus: r.status } : r));
+  return (entry?.ruleResults || []).map((r) =>
+    rules[r.ruleId] && !r.engineStatus ? { ...r, status: rules[r.ruleId].status, engineStatus: r.status } : r,
+  );
+}
+
+/**
+ * The entry as the app shows it: manual rule statuses applied to ruleResults
+ * (each keeps engineStatus), overallStatus and the status counts recomputed,
+ * and engineOverallStatus set when the overall changed. Entries without
+ * manual statuses are returned unchanged. Storage always keeps the original.
+ */
+export function reviewedEntry(entry) {
+  if (!entry || !Object.keys(reviewOf(entry).rules).length) return entry;
+  const ruleResults = reviewedRuleResults(entry);
+  const count = (s) => ruleResults.filter((r) => r.status === s).length;
+  const overall = overallStatus(ruleResults);
+  return {
+    ...entry,
+    ruleResults,
+    overallStatus: overall,
+    engineOverallStatus: entry.overallStatus,
+    manualRuleCount: ruleResults.filter((r) => r.engineStatus).length,
+    summary: {
+      ...entry.summary,
+      checked: ruleResults.length - count(STATUS.NA),
+      pass: count(STATUS.PASS),
+      warning: count(STATUS.WARNING),
+      issue: count(STATUS.ISSUE),
+      na: count(STATUS.NA),
+    },
+  };
 }
 
 /** Overall status after review, by the engine's own aggregation rule. */
 export function reviewedOverall(entry) {
-  return Object.keys(reviewOf(entry).rules).length ? overallStatus(reviewedRuleResults(entry)) : entry.overallStatus;
+  return reviewedEntry(entry).overallStatus;
 }
 
 /** Returns an error message for a manual rule status, or '' when it can be saved. */
@@ -94,11 +124,12 @@ export function validateRuleStatus(entry, rule, { status, note = '' }) {
 export function applyRuleStatus(entry, { ruleId, status, note = '', author = '', at = new Date().toISOString() }) {
   const review = reviewOf(entry);
   const rule = (entry.ruleResults || []).find((r) => r.ruleId === ruleId);
+  const engineStatus = rule?.engineStatus ?? rule?.status;
   const who = author.trim() || 'Reviewer';
   const text = note.trim();
   const from = rule ? finalRuleStatus(entry, rule) : review.rules[ruleId]?.status;
   const rules = { ...review.rules };
-  if (rule && status === rule.status) delete rules[ruleId];
+  if (rule && status === engineStatus) delete rules[ruleId];
   else rules[ruleId] = { status, note: text, at, author: who };
   const item = { id: makeId(), at, author: who, type: 'rule', ruleId, ruleName: rule?.ruleName || ruleId, from, to: status, note: text };
   return { ...entry, review: { ...review, updatedAt: at, rules, log: [...review.log, item] } };
