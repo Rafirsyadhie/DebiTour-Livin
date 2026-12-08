@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, ImageUp, RefreshCw, RotateCcw, ScanText, TriangleAlert, Trash2 } from 'lucide-react';
-import { ACCEPTED_EXTENSIONS } from '../../utils/ocrUtils.js';
+import { ACCEPTED_EXTENSIONS, OCR_VARIANT_LABEL } from '../../utils/ocrUtils.js';
 import { formatBytes } from '../../utils/format.js';
 import { Button } from '../common/Button.jsx';
 
@@ -174,6 +174,9 @@ export function ImageInputPanel({ image, disabled, minConfidence, error: checkEr
                   >
                     OCR confidence {Math.round(ocr.confidence)}%
                   </span>
+                )}
+                {ocr.variant && (
+                  <span className="text-[11px] text-subtle">{OCR_VARIANT_LABEL[ocr.variant] || ocr.variant}</span>
                 )}
                 {edited && (
                   <Button size="sm" variant="ghost" icon={RotateCcw} onClick={restore} disabled={disabled}>

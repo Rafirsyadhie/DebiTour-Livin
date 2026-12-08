@@ -44,7 +44,7 @@ export default function ContentChecker() {
     const entry = session.lastId && history.find((h) => h.id === session.lastId);
     return entry ? { entry, text: entry.text ?? session.lastText ?? null } : null;
   });
-  const image = useImageOcr();
+  const image = useImageOcr({ minConfidence: detection.parameters?.ocrMinConfidence ?? 60 });
   const { stage, running, error: analysisError, run } = useContentAnalysis();
   const textareaRef = useRef(null);
   const resultsRef = useRef(null);
