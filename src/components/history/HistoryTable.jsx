@@ -1,5 +1,5 @@
-import { Link } from 'react-router';
-import { Eye, FileText, ImageIcon, Trash2, Type } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
+import { FileText, ImageIcon, Trash2, Type } from 'lucide-react';
 import { IconButton } from '../common/Button.jsx';
 import { StatusBadge } from '../common/ui.jsx';
 import { formatDate, formatDateTime, formatTime } from '../../utils/format.js';
@@ -57,6 +57,7 @@ function Preview({ entry }) {
 }
 
 export function HistoryTable({ entries, onDelete }) {
+  const navigate = useNavigate();
   return (
     <>
       <div className="hidden overflow-x-auto xl:block">
@@ -78,9 +79,13 @@ export function HistoryTable({ entries, onDelete }) {
           </thead>
           <tbody className="divide-y divide-line">
             {entries.map((h) => (
-              <tr key={h.id} className="align-top">
+              <tr
+                key={h.id}
+                onClick={() => navigate(`/history/${h.id}`)}
+                className="cursor-pointer align-top transition-colors duration-150 hover:bg-navy-50/60"
+              >
                 <td className="whitespace-nowrap px-4 py-3.5">
-                  <Link to={`/history/${h.id}`} className="num font-semibold text-navy-800 hover:underline">
+                  <Link to={`/history/${h.id}`} onClick={(e) => e.stopPropagation()} className="num font-semibold text-navy-800 hover:underline">
                     {h.id}
                   </Link>
                   {h.sample && (
@@ -109,16 +114,17 @@ export function HistoryTable({ entries, onDelete }) {
                 <td className={`num px-2 py-3.5 text-right ${h.summary.warning ? 'font-medium text-warn-ink' : 'text-subtle'}`}>{h.summary.warning}</td>
                 <td className={`num px-2 py-3.5 text-right ${h.summary.issue ? 'font-semibold text-issue-ink' : 'text-subtle'}`}>{h.summary.issue}</td>
                 <td className="px-3 py-2">
-                  <div className="flex justify-end gap-1">
-                    <Link
-                      to={`/history/${h.id}`}
-                      aria-label={`View ${h.id}`}
-                      title={`View ${h.id}`}
-                      className="inline-flex size-9 items-center justify-center rounded-lg text-ink-2 transition-colors duration-150 hover:bg-navy-50 hover:text-navy-800 pointer-coarse:size-11"
-                    >
-                      <Eye className="size-[18px]" aria-hidden="true" />
-                    </Link>
-                    <IconButton icon={Trash2} label={`Delete ${h.id}`} size="sm" variant="danger-ghost" onClick={() => onDelete(h)} />
+                  <div className="flex justify-end">
+                    <IconButton
+                      icon={Trash2}
+                      label={`Delete ${h.id}`}
+                      size="sm"
+                      variant="danger-ghost"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDelete(h);
+                      }}
+                    />
                   </div>
                 </td>
               </tr>
