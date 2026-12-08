@@ -3,6 +3,8 @@ import { Eye, FileText, ImageIcon, Trash2, Type } from 'lucide-react';
 import { IconButton } from '../common/Button.jsx';
 import { StatusBadge } from '../common/ui.jsx';
 import { formatDate, formatDateTime, formatTime } from '../../utils/format.js';
+import { reviewOf } from '../../utils/review.js';
+import { ReviewBadge } from './ReviewBadge.jsx';
 
 const INPUT_TYPES = {
   text: { icon: Type, label: 'Text' },
@@ -67,6 +69,7 @@ export function HistoryTable({ entries, onDelete }) {
               <th scope="col" className="px-3 py-3 font-medium">Input</th>
               <th scope="col" className="px-3 py-3 font-medium">Date</th>
               <th scope="col" className="px-3 py-3 font-medium">Overall</th>
+              <th scope="col" className="px-3 py-3 font-medium">Review</th>
               <th scope="col" className="px-2 py-3 text-right font-medium">Passed</th>
               <th scope="col" className="px-2 py-3 text-right font-medium">Warning</th>
               <th scope="col" className="px-2 py-3 text-right font-medium">Issue</th>
@@ -99,6 +102,9 @@ export function HistoryTable({ entries, onDelete }) {
                 <td className="px-3 py-3">
                   <StatusBadge status={h.overallStatus} size="sm" />
                 </td>
+                <td className="px-3 py-3">
+                  <ReviewBadge status={reviewOf(h).status} size="sm" />
+                </td>
                 <td className={`num px-2 py-3.5 text-right ${h.summary.pass ? 'text-pass-ink' : 'text-subtle'}`}>{h.summary.pass}</td>
                 <td className={`num px-2 py-3.5 text-right ${h.summary.warning ? 'font-medium text-warn-ink' : 'text-subtle'}`}>{h.summary.warning}</td>
                 <td className={`num px-2 py-3.5 text-right ${h.summary.issue ? 'font-semibold text-issue-ink' : 'text-subtle'}`}>{h.summary.issue}</td>
@@ -127,6 +133,7 @@ export function HistoryTable({ entries, onDelete }) {
             <Link to={`/history/${h.id}`} className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={h.overallStatus} size="sm" />
+                <ReviewBadge status={reviewOf(h).status} size="sm" />
                 <span className="num text-xs font-semibold text-navy-800">{h.id}</span>
                 {h.sample && <SampleTag />}
               </span>

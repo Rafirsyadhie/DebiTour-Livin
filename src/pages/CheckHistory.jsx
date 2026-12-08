@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
 import { useToast } from '../components/common/Toast.jsx';
 import { HistoryTable } from '../components/history/HistoryTable.jsx';
 import { localDateKey } from '../utils/format.js';
+import { REVIEW_LABEL, REVIEW_ORDER, reviewOf } from '../utils/review.js';
 
 const PAGE_SIZE = 10;
 const STATUS_OPTIONS = [
@@ -27,6 +28,7 @@ export default function CheckHistory() {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState(() => (STATUS_OPTIONS.some((o) => o.value === params.get('status')) ? params.get('status') : 'all'));
   const [inputType, setInputType] = useState('all');
+  const [review, setReview] = useState('all');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [page, setPage] = useState(1);
@@ -38,18 +40,19 @@ export default function CheckHistory() {
     return history.filter((h) => {
       if (status !== 'all' && h.overallStatus !== status) return false;
       if (inputType !== 'all' && h.inputType !== inputType) return false;
+      if (review !== 'all' && reviewOf(h).status !== review) return false;
       const day = localDateKey(h.createdAt);
       if (from && day < from) return false;
       if (to && day > to) return false;
       if (!q) return true;
       return [h.id, h.preview, h.fileName].some((v) => String(v || '').toLowerCase().includes(q));
     });
-  }, [history, query, status, inputType, from, to]);
+  }, [history, query, status, inputType, review, from, to]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
   const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const filtering = query || status !== 'all' || inputType !== 'all' || from || to;
+  const filtering = query || status !== 'all' || inputType !== 'all' || review !== 'all' || from || to;
   const dateError = from && to && from > to ? 'The start date is after the end date.' : '';
 
   const update = (setter) => (value) => {
@@ -60,6 +63,7 @@ export default function CheckHistory() {
     setQuery('');
     setStatus('all');
     setInputType('all');
+    setReview('all');
     setFrom('');
     setTo('');
     setPage(1);
@@ -101,7 +105,7 @@ export default function CheckHistory() {
               <FilterField label="Search history" className="min-[1360px]:max-w-sm min-[1360px]:flex-1">
                 {(id) => <SearchInput id={id} value={query} onChange={update(setQuery)} placeholder="Check ID, content or file name" />}
               </FilterField>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 min-[1360px]:flex">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5 min-[1360px]:flex">
                 <FilterField label="Overall status" className="min-[1360px]:w-40">
                   {(id) => (
                     <Select id={id} value={status} onChange={(e) => update(setStatus)(e.target.value)}>
@@ -120,6 +124,18 @@ export default function CheckHistory() {
                       <option value="text">Text</option>
                       <option value="image">Image</option>
                       <option value="pdf">PDF</option>
+                    </Select>
+                  )}
+                </FilterField>
+                <FilterField label="Review" className="min-[1360px]:w-44">
+                  {(id) => (
+                    <Select id={id} value={review} onChange={(e) => update(setReview)(e.target.value)}>
+                      <option value="all">All reviews</option>
+                      {REVIEW_ORDER.map((v) => (
+                        <option key={v} value={v}>
+                          {REVIEW_LABEL[v]}
+                        </option>
+                      ))}
                     </Select>
                   )}
                 </FilterField>

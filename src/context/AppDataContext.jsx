@@ -77,6 +77,8 @@ export function AppDataProvider({ children }) {
     [setHistory, app.historyLimit],
   );
   const deleteHistory = useCallback((id) => setHistory((h) => h.filter((e) => e.id !== id)), [setHistory]);
+  // Replaces one stored check with update(entry); used for the manual review.
+  const updateHistory = useCallback((id, update) => setHistory((h) => h.map((e) => (e.id === id ? update(e) : e))), [setHistory]);
   const clearHistory = useCallback(() => setHistory([]), [setHistory]);
   const clearSampleHistory = useCallback(() => setHistory((h) => h.filter((e) => !e.sample)), [setHistory]);
   // Keeps the preview and findings but removes the full text of every stored check.
@@ -126,6 +128,7 @@ export function AppDataProvider({ children }) {
       resetDetection,
       addHistory,
       deleteHistory,
+      updateHistory,
       clearHistory,
       clearSampleHistory,
       stripHistoryText,
@@ -136,7 +139,7 @@ export function AppDataProvider({ children }) {
     [
       rules, detection, history, app, rulesError, detectionError, historyError,
       addRule, updateRule, deleteRule, resetRules, saveDictionaryEntry, deleteDictionaryEntry, updateParameters,
-      resetDetection, addHistory, deleteHistory, clearHistory, clearSampleHistory, stripHistoryText, updateApp, importConfiguration,
+      resetDetection, addHistory, deleteHistory, updateHistory, clearHistory, clearSampleHistory, stripHistoryText, updateApp, importConfiguration,
       clearLocalData,
     ],
   );

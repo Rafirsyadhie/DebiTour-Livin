@@ -3,6 +3,7 @@
 
 import { STATUS } from '../engine/constants.js';
 import { formatDateTime } from './format.js';
+import { REVIEW_LABEL, reviewOf } from './review.js';
 
 const STATUS_TEXT = { [STATUS.PASS]: 'PASS', [STATUS.WARNING]: 'WARNING', [STATUS.ISSUE]: 'ISSUE', [STATUS.NA]: 'N/A' };
 export const REVIEW_NOTE =
@@ -33,12 +34,24 @@ export function buildTextReport(entry, text = entry.text) {
   out.push(`Input         : ${inputLabel(entry)}`);
   out.push(`Engine        : ${entry.engine?.kind || 'Rule-based'} v${entry.engine?.version || '-'}`);
   out.push(`Overall status: ${STATUS_TEXT[entry.overallStatus]}`);
+  out.push(`Review status : ${REVIEW_LABEL[reviewOf(entry).status]}`);
   out.push('');
   out.push(`Rules checked: ${s.checked} of ${s.total} active · Passed ${s.pass} · Warning ${s.warning} · Issue ${s.issue} · Not applicable ${s.na}`);
   out.push(`Findings: ${s.findings} (${s.issueFindings} issue, ${s.warningFindings} warning)`);
   out.push('');
   out.push(`Note: ${REVIEW_NOTE}`);
   out.push('');
+  const { log } = reviewOf(entry);
+  if (log.length) {
+    out.push('REVIEW LOG');
+    out.push('-'.repeat(10));
+    for (const item of log) {
+      const change = item.from !== item.to ? ` · ${REVIEW_LABEL[item.from]} -> ${REVIEW_LABEL[item.to]}` : '';
+      out.push(`${formatDateTime(item.at)} · ${item.author}${change}`);
+      if (item.note) out.push(`  ${item.note.replace(/\n/g, '\n  ')}`);
+    }
+    out.push('');
+  }
   out.push('RULE RESULTS');
   out.push('-'.repeat(12));
   for (const r of entry.ruleResults) {
@@ -194,6 +207,7 @@ export async function downloadPdfReport(entry, text = entry.text) {
     ['Rules checked', `${s.checked} of ${s.total} active rules`],
     ['Findings', `${s.findings} (${s.issueFindings} issue, ${s.warningFindings} warning)`],
     ['Engine', `${entry.engine?.kind || 'Rule-based'} v${entry.engine?.version || '-'}`],
+    ['Review status', REVIEW_LABEL[reviewOf(entry).status]],
   ];
   for (const [k, v] of meta) {
     ensure(16);
@@ -209,6 +223,18 @@ export async function downloadPdfReport(entry, text = entry.text) {
   y += 6;
   write(REVIEW_NOTE, { size: 9, style: 'italic', color: COLORS.muted, gap: 6 });
   rule();
+
+  const reviewLog = reviewOf(entry).log;
+  if (reviewLog.length) {
+    write('Review log', { size: 12, style: 'bold', color: COLORS.navy, gap: 6 });
+    for (const item of reviewLog) {
+      const change = item.from !== item.to ? `  ${REVIEW_LABEL[item.from]} -> ${REVIEW_LABEL[item.to]}` : '';
+      write(`${formatDateTime(item.at)} - ${item.author}${change}`, { size: 9.5, style: 'bold', gap: 1 });
+      if (item.note) write(item.note, { size: 9.5, indent: 12, gap: 6 });
+      else y += 4;
+    }
+    rule();
+  }
 
   write('Rule results', { size: 12, style: 'bold', color: COLORS.navy, gap: 6 });
   for (const r of entry.ruleResults) {

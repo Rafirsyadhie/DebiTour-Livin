@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, FileQuestion, Info, Trash2 } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext.jsx';
@@ -7,6 +7,8 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
 import { EmptyState, PageHeader } from '../components/common/ui.jsx';
 import { useToast } from '../components/common/Toast.jsx';
 import { ResultView } from '../components/results/ResultView.jsx';
+import { ReviewPanel } from '../components/history/ReviewPanel.jsx';
+import { applyReviewUpdate, REVIEW_LABEL, reviewOf } from '../utils/review.js';
 import { formatDateTime } from '../utils/format.js';
 
 function BackLink() {
@@ -23,7 +25,7 @@ function BackLink() {
 
 export default function HistoryDetail() {
   const { id } = useParams();
-  const { history, deleteHistory } = useAppData();
+  const { history, deleteHistory, updateHistory, app } = useAppData();
   const navigate = useNavigate();
   const toast = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -71,6 +73,16 @@ export default function HistoryDetail() {
           Sample check created on first use so the dashboard has data. It was analysed by the same engine with the default rules.
         </p>
       )}
+      <ReviewPanel
+        key={entry.id}
+        entry={entry}
+        author={app.profileName}
+        onSave={(update) => {
+          const changed = update.status !== reviewOf(entry).status;
+          updateHistory(entry.id, (e) => applyReviewUpdate(e, update));
+          toast(changed ? `Review saved: ${REVIEW_LABEL[update.status]}.` : 'Note added to the review.');
+        }}
+      />
       <ResultView
         entry={entry}
         onCheckAgain={() => navigate('/checker', { state: { text: entry.text, autoRun: true } })}
